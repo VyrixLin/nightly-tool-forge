@@ -26,7 +26,7 @@ def main(argv: list[str]) -> int:
         print("Usage: python3 scripts/check_tool.py tools/<slug>")
         return 2
 
-    tool_dir = Path(argv[1])
+    tool_dir = Path(argv[1]).resolve()
     if not tool_dir.is_dir():
         return fail(f"tool directory not found: {tool_dir}")
 

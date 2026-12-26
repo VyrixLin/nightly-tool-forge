@@ -16,7 +16,7 @@ A nightly pipeline that turns recent trends and real user needs into small, test
 
 | 工具 | 解决什么问题 | 一行用法 | 日期 |
 | --- | --- | --- | --- |
-| _即将发布第一个工具_ |  |  |  |
+| [paste-redact](tools/paste-redact/) | 把日志/报错发给 AI 前本地脱敏（密钥、邮箱、内地/香港手机号、身份证、银行卡），占位符可还原 | `cat app.log \| python3 tools/paste-redact/tool.py --map map.json > clean.log` | 2026-12-27 |
 
 ## 目录
 
