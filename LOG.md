@@ -2,6 +2,22 @@
 
 每晚一条记录：日期 · 选题理由与来源 · 产出 · 测试结果 · 宣发情况。倒序排列，最新在最上面。
 
+## 2026-12-27（夜间跑批 · Day 2）
+
+- **选题**：`har-sanitize`——把浏览器导出的 HAR 抓包发给客服/厂商/AI 之前，本地把 Cookie、Authorization、URL 与正文里的 token/密码替换成 `[REDACTED]`，保留方法、URL、头名称与状态码等排查结构。
+- **选题理由与评分**：需求证据 3 / 可交付性 3 / 工作量 2，总分 8。最近两周多个 HAR 脱敏工具上线或更新，但多为网页版或付费功能；零依赖 CLI + `--check` 退出码可进脚本/CI，报告只报分类计数不打印值，是明确差异点。候选对比：exif-strip（7 分，进想法池）、env-check（8 分但同类 CLI 已密集发布，需找差异点）、jsonl-doctor（8 分，进想法池）。
+- **来源**：
+  - [HAR File Sanitizer & .env Secret Scrubber (Browser-Only)](https://www.pryv.ai/tools/har-sanitizer)（2026-12-23 更新：本地去除 Cookie、Authorization、CSRF 与密钥参数再发给支持团队或 AI）
+  - [HAR Sanitizer: Remove Cookies, Tokens and Bodies from HAR Files Before Sharing](https://harsanitizer.usefulweb.site/)（2026-12-12 更新）
+  - [HAR File Viewer & Sanitizer](https://vayce.app/tools/har-file-viewer-sanitizer/)（2026-12-08 更新）
+  - [做了 6 款 100% 离线、无订阅、零云端上传的效率插件](https://www.v2ex.com/amp/t/1266428)（V2EX 分享创造，2026-12-21：含生产 `.har` 脱敏后发 Jira/客服/AI 的需求描述）
+  - [100% client-side .env diff, secret scanner and .env.example generator](https://hnshowcase.com/post/50919792/100-client-side-env-diff-secret-scanner-and-env-example-gene)（Show HN，2026-12-16，env-check 想法来源）
+- **产出**：`tools/har-sanitize/`（tool.py / test.py / README.md）；更新 README 索引；IDEAS.md 新增 exif-strip、env-check、jsonl-doctor 三个小工具候补与 photo-privacy-kit 大项目。
+- **周日大项目里程碑**：最高分大项目 safe-paste 的步骤 1 已于今日早些时候完成（见下一条），本晚优先保证小工具质量，步骤 2（测试向量抽 JSON）留待下个周日。
+- **测试结果**：`python3 scripts/check_tool.py tools/har-sanitize` 输出 PASS；test.py 21 项断言全过（含 Cookie/Auth/URL 参数/JSON 正文脱敏、非敏感信息保留、--strip-bodies、--check 退出码、stdin 模式、脱敏后复检为 0）。
+- **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下；备选 V2EX「分享创造」。不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制），故不列入。
+  > Day 2: har-sanitize — a HAR file carries your live session cookies, so attaching one to a support ticket is risky. This zero-dependency CLI redacts cookies, auth headers and tokens locally while keeping the trace readable. Usage: python3 tool.py capture.har -o clean.har https://github.com/linham821/nightly-tool-forge/tree/main/tools/har-sanitize
+
 ## 2026-12-27（第一个工具）
 
 - **选题**：`paste-redact`——把日志/报错/工单发给 AI 之前，先在本地把密钥与个人信息替换成稳定占位符，AI 回复后本地还原。
