@@ -5,6 +5,7 @@
 A nightly pipeline that turns recent trends and real user needs into small, tested, ready-to-use tools.
 
 在线使用 / Try them online: https://vyrixlin.github.io/nightly-tool-forge/ （全部在浏览器本地运行，不上传）
+中文版：https://vyrixlin.github.io/nightly-tool-forge/zh/
 
 ## 它如何工作
 

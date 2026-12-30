@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lin — 小工具</title>
+<meta name="description" content="Lin 的本地优先小工具。全部在浏览器里运行，不上传任何内容。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Songti SC','STSong','SimSun',serif;color:#111;background:#fff;line-height:1.55}
+a{color:#111}
+header,main,footer{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:22px}.brand .brand-name{font-size:22px;line-height:1}.lang{margin-left:auto;font-size:15px}
+h1{font-size:30px;margin:14px 0 4px;font-weight:normal}
+.sub{color:#444;margin:0 0 6px}
+.note{border:1px solid #111;padding:10px 14px;margin:16px 0;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+nav button{font:inherit;font-size:15px;background:#fff;color:#111;border:1px solid #111;padding:7px 13px;cursor:pointer;border-radius:999px}
+nav button[aria-selected="true"]{background:#111;color:#fff}
+section{display:none;border-top:1px solid #ddd;padding:20px 0 28px}
+section.active{display:block}
+h2{font-size:23px;margin:0 0 4px;font-weight:normal}
+.desc{color:#444;margin:0 0 14px}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:10px;border:1px solid #999;border-radius:6px;background:#fff;color:#111}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+button.act{font:inherit;font-size:15px;background:#111;color:#fff;border:1px solid #111;padding:8px 16px;cursor:pointer;border-radius:6px}
+button.ghost{background:#fff;color:#111}
+.drop{border:1.5px dashed #888;border-radius:8px;padding:22px;text-align:center;color:#444;margin:10px 0}
+.drop.over{border-color:#111;background:#f4f4f4;color:#111}
+.out{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border:1px solid #ddd;border-radius:6px;padding:12px;background:#fafafa;max-height:420px;overflow:auto}
+.status{font-size:15px;margin:8px 0}
+.err{color:#a00}.warn{color:#8a5a00}.ok{color:#146c2e}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #e3e3e3;padding:5px 8px;text-align:left;word-break:break-all}
+footer{border-top:1px solid #ddd;padding:20px;font-size:14px;color:#444;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+footer svg{width:30px;height:15px;vertical-align:middle}
+label.chk{font-size:15px}
+@media(max-width:560px){h1{font-size:25px}textarea{min-height:120px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand" aria-label="Infinity Loop">
+<svg viewBox="0 0 100 50" fill="none" stroke="#000" stroke-width="7" aria-hidden="true"><path d="M50 25c-8-11-16-16-24-16C14 9 6 16 6 25s8 16 20 16c8 0 16-5 24-16 8 11 16 16 24 16 12 0 20-7 20-16S86 9 74 9c-8 0-16 5-24 16z"/></svg><span class="brand-name">Infinity Loop</span><span class="lang"><a href="../">EN</a> · 中文</span>
+</div>
+<h1>Lin — 小工具</h1>
+<p class="sub">喜欢编程，喜欢做小工具。每晚做一个，来自真实需求。</p>
+<div class="note">本页所有工具都在你的浏览器里运行。你粘贴或拖进来的内容不会上传到任何地方。</div>
+<nav id="tabs" role="tablist"></nav>
+</header>
+<main id="main"></main>
+<footer>
+<span><svg viewBox="0 0 100 50" fill="none" stroke="#000" stroke-width="7" aria-hidden="true"><path d="M50 25c-8-11-16-16-24-16C14 9 6 16 6 25s8 16 20 16c8 0 16-5 24-16 8 11 16 16 24 16 12 0 20-7 20-16S86 9 74 9c-8 0-16 5-24 16z"/></svg> © 2026 Infinity Loop。以 MIT 许可证发布。</span>
+<span><a href="https://github.com/VyrixLin/nightly-tool-forge">GitHub</a> · <a href="https://x.com/vyrixlin">X @vyrixlin</a></span>
+</footer>
+<script id="logic">
+'use strict';
+/* ---------- paste-redact ---------- */
+function luhnOk(d){let t=0,alt=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(alt){n=n*2>9?n*2-9:n*2;}t+=n;alt=!alt;}return t%10===0;}
+function cnIdOk(v){const w=[7,9,10,5,8,4,2,1,6,3,7,9,10,5,8,4,2],c='10X98765432';let s=0;for(let i=0;i<17;i++)s+=+v[i]*w[i];return c[s%11]===v[17].toUpperCase();}
+function hkidOk(v){const m=/^([A-Z]{1,2})(\d{6})\(?([0-9A])\)?$/.exec(v.toUpperCase());if(!m)return false;const vals=m[1].length===1?[36]:[];for(const ch of m[1])vals.push(ch.charCodeAt(0)-55);for(const ch of m[2])vals.push(+ch);let t=0;vals.forEach((x,i)=>{t+=x*(9-i);});const e=(11-(t%11))%11;return (e===10?'A':String(e))===m[3];}
+function cardOk(v){const d=v.replace(/[ -]/g,'');return d.length>=13&&d.length<=19&&/^\d+$/.test(d)&&luhnOk(d);}
+const DETECTORS=[
+['PRIVATE_KEY',/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,null],
+['JWT',/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,null],
+['API_KEY',/\b(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g,null],
+['BEARER',/(?<=bearer )[A-Za-z0-9._~+/=-]{12,}/gi,null],
+['URL_CRED',/(?<=:\/\/)[^/\s:@]+:[^/\s:@]+(?=@)/g,null],
+['SECRET_VALUE',/(?:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*([^\s,;"']{4,})/gi,1],
+['EMAIL',/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,null],
+['CN_ID',/\b[1-9]\d{16}[\dXx]\b/g,cnIdOk],
+['HKID',/\b[A-Z]{1,2}\d{6}\([0-9A]\)/g,hkidOk],
+['CARD',/\b(?:\d[ -]?){12,18}\d\b/g,cardOk],
+['PHONE',/(?:\+?86[ -]?)?1[3-9]\d{9}\b|\+852[ -]?[569]\d{3}[ -]?\d{4}\b/g,null],
+['IP',/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g,null]];
+function pasteRedact(text,terms){
+ terms=terms||[];const cand=[];
+ DETECTORS.forEach(function(d,prio){const label=d[0],re=new RegExp(d[1].source,d[1].flags),val=d[2];let m;
+  while((m=re.exec(text))!==null){const g=(typeof val==='number')?val:0;const value=m[g];
+   if(typeof val!=='function'||val(value)){const start=m.index+m[0].indexOf(value);cand.push({prio:prio,start:start,end:start+value.length,label:label,value:value});}
+   if(m[0].length===0)re.lastIndex++;}});
+ terms.forEach(function(term){if(!term)return;let i=0;while((i=text.indexOf(term,i))>=0){cand.push({prio:DETECTORS.length,start:i,end:i+term.length,label:'TERM',value:term});i+=term.length;}});
+ cand.sort((a,b)=>a.prio-b.prio||a.start-b.start||(b.end-b.start)-(a.end-a.start));
+ const chosen=[],occ=[];
+ for(const c of cand){if(occ.some(o=>c.start<o[1]&&c.end>o[0]))continue;occ.push([c.start,c.end]);chosen.push(c);}
+ chosen.sort((a,b)=>a.start-b.start);
+ const mapping={},byValue={},counts={};let out='',last=0;
+ for(const c of chosen){counts[c.label]=(counts[c.label]||0)+1;const key=c.label+'\0'+c.value;
+  if(!byValue[key]){const n=Object.keys(byValue).filter(k=>k.split('\0')[0]===c.label).length+1;byValue[key]='['+c.label+'_'+n+']';mapping[byValue[key]]=c.value;}
+  out+=text.slice(last,c.start)+byValue[key];last=c.end;}
+ out+=text.slice(last);
+ return {text:out,mapping:mapping,counts:counts};
+}
+function pasteRestore(text,mapping){Object.keys(mapping).sort((a,b)=>b.length-a.length).forEach(function(k){text=text.split(k).join(mapping[k]);});return text;}
+/* ---------- har-sanitize ---------- */
+const REDACTED='[REDACTED]';
+const SENSITIVE_PARTS=new Set('password passwd pwd secret token auth authorization session sid csrf xsrf signature sig credential credentials otp private refresh apikey key code cookie bearer jwt passwdhash'.split(' '));
+const TOKEN_PATTERNS=[/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,/\bsk-[A-Za-z0-9_-]{16,}\b/g,/\bgh[pousr]_[A-Za-z0-9]{16,}\b/g,/\bAKIA[A-Z0-9]{16}\b/g,/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,/\bAIza[A-Za-z0-9_-]{20,}\b/g];
+function nameParts(name){const spaced=String(name).replace(/(?<=[a-z0-9])(?=[A-Z])/g,' ');return new Set(spaced.split(/[^A-Za-z0-9]+/).filter(Boolean).map(s=>s.toLowerCase()));}
+function isSensitiveName(name){for(const p of nameParts(name))if(SENSITIVE_PARTS.has(p))return true;return false;}
+function harSanitize(data){
+ if(!data||typeof data!=='object'||!data.log||typeof data.log!=='object')throw new Error("不是 HAR 文件：缺少顶层 log 对象");
+ if(!Array.isArray(data.log.entries))throw new Error("不是 HAR 文件：缺少 log.entries 列表");
+ const counts={};const bump=(k,n)=>{n=n===undefined?1:n;if(n)counts[k]=(counts[k]||0)+n;};
+ function scrubText(t){let out=t;for(const p of TOKEN_PATTERNS){const re=new RegExp(p.source,p.flags);let n=0;out=out.replace(re,function(){n++;return REDACTED;});bump('token_patterns',n);}return out;}
+ function scrubValue(key,value){
+  if(isSensitiveName(key)&&value!==null&&value!==''&&value!==REDACTED){bump('body_fields');return REDACTED;}
+  if(Array.isArray(value))return value.map(v=>scrubValue(key,v));
+  if(value&&typeof value==='object'){const o={};for(const k of Object.keys(value))o[k]=scrubValue(k,value[k]);return o;}
+  if(typeof value==='string')return scrubText(value);
+  return value;}
+ function scrubParams(qs,cat){
+  if(!qs)return qs;const pairs=[];let ok=true;
+  for(const chunk of qs.split('&')){if(!chunk)continue;const i=chunk.indexOf('=');if(i<0){ok=false;break;}
+   let k,v;try{k=decodeURIComponent(chunk.slice(0,i).replace(/\+/g,' '));v=decodeURIComponent(chunk.slice(i+1).replace(/\+/g,' '));}catch(e){k=chunk.slice(0,i);v=chunk.slice(i+1);}
+   pairs.push([k,v]);}
+  if(!ok||!pairs.length)return scrubText(qs);
+  return pairs.map(function(pr){let k=pr[0],v=pr[1];
+   if(isSensitiveName(k)&&v&&v!==REDACTED){bump(cat);v=REDACTED;}else v=scrubText(v);
+   return encodeURIComponent(k)+'='+encodeURIComponent(v).replace(/%5B/g,'[').replace(/%5D/g,']');}).join('&');}
+ function scrubUrl(url){
+  let u;try{u=new URL(url);}catch(e){return scrubText(url);}
+  if(u.password&&decodeURIComponent(u.password)!==REDACTED){u.password=REDACTED;bump('url_userinfo');}
+  let out=u.protocol+'//'+(u.username?u.username+(u.password?':'+u.password:'')+'@':'')+u.host+u.pathname;
+  if(u.search)out+='?'+scrubParams(u.search.slice(1),'url_params');
+  if(u.hash){const h=u.hash.slice(1);out+='#'+(h.indexOf('=')>=0?scrubParams(h,'url_params'):h);}
+  return out;}
+ function scrubBodyText(text,mime){
+  const s=text.trim();
+  if(s.startsWith('{')||s.startsWith('[')){try{return JSON.stringify(scrubValue('',JSON.parse(text)));}catch(e){}}
+  if(text.indexOf('=')>=0&&((mime||'').indexOf('form')>=0||text.indexOf('&')>=0||s.split('=').length-1===1)){
+   if(text.split('&').every(c=>c.indexOf('=')>=0))return scrubParams(text,'body_fields');}
+  return scrubText(text);}
+ function scrubHeaders(headers){(headers||[]).forEach(function(h){if(!h||typeof h!=='object')return;
+  const name=String(h.name||''),value=h.value;
+  if(typeof value!=='string'||!value)return;
+  if(value.trim()===REDACTED||value.trim().endsWith(' '+REDACTED))return;
+  const low=name.trim().toLowerCase();
+  if(low==='cookie'||low==='set-cookie'){h.value=REDACTED;bump('cookies');}
+  else if(low==='authorization'||low==='proxy-authorization'){const scheme=value.indexOf(' ')>0?value.split(' ')[0]:'';h.value=scheme?scheme+' '+REDACTED:REDACTED;bump('auth_headers');}
+  else if(isSensitiveName(name)){h.value=REDACTED;bump('sensitive_headers');}
+  else if(low==='位置'||low==='referer'||low==='referrer'){h.value=scrubUrl(value);}
+  else h.value=scrubText(value);});}
+ function scrubNV(items,cat){(items||[]).forEach(function(it){if(!it||typeof it!=='object')return;
+  const v=it.value;if(typeof v!=='string'||!v||v===REDACTED)return;
+  if(cat==='cookies'||isSensitiveName(it.name||'')){it.value=REDACTED;bump(cat);}else it.value=scrubText(v);});}
+ function scrubMessage(msg){if(!msg||typeof msg!=='object')return;
+  if(typeof msg.url==='string')msg.url=scrubUrl(msg.url);
+  if(typeof msg.redirectURL==='string'&&msg.redirectURL)msg.redirectURL=scrubUrl(msg.redirectURL);
+  scrubHeaders(msg.headers);scrubNV(msg.cookies,'cookies');scrubNV(msg.queryString,'url_params');
+  const post=msg.postData;
+  if(post&&typeof post==='object'){scrubNV(post.params,'body_fields');
+   if(typeof post.text==='string'&&post.text)post.text=scrubBodyText(post.text,post.mimeType||'');}
+  const content=msg.content;
+  if(content&&typeof content==='object'&&typeof content.text==='string'&&content.text)
+   content.text=scrubBodyText(content.text,content.mimeType||'');}
+ for(const entry of data.log.entries){if(!entry||typeof entry!=='object')continue;
+  scrubMessage(entry.request||{});scrubMessage(entry.response||{});}
+ return {data:data,counts:counts};
+}
+/* ---------- mcp-doctor ---------- */
+const SECRET_VALUE=/(?:sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer\s+[A-Za-z0-9._-]{16,})/;
+const PLACEHOLDER=/^\s*(?:\$\{[^}]+\}|\$[A-Z_][A-Z0-9_]*|<[^>]+>|your[-_ ].*|changeme|xxx+|\.\.\.)\s*$/i;
+function looksSecret(v){return SECRET_VALUE.test(v)&&!PLACEHOLDER.test(v);}
+function mcpCheckServer(findings,name,cfg,dialect){
+ const F=(level,msg)=>findings.push({level:level,server:name,message:msg});
+ if(!cfg||typeof cfg!=='object'||Array.isArray(cfg)){F('error','服务器条目必须是对象/表');return;}
+ const command=cfg.command,url=cfg.url;
+ if(command===undefined&&url===undefined)F('error','`command` 和 `url` 都没设置；客户端会拒绝或静默跳过这个服务器（传输方式无效）');
+ if(command!==undefined&&url!==undefined)F('warning','`command` 和 `url` 同时设置；大多数客户端只会用一种传输方式');
+ if(command!==undefined&&typeof command!=='string')F('error','`command` 必须是单个字符串；其余参数放进 `args`');
+ if(url!==undefined){
+  if(typeof url!=='string')F('error','`url` 必须是字符串');
+  else{let scheme='',host='';try{const u=new URL(url);scheme=u.protocol.replace(':','');host=u.hostname;}catch(e){}
+   if(scheme!=='http'&&scheme!=='https')F('error','`url` 协议不是 http/https（得到 '+(scheme||'none')+')');
+   else if(scheme==='http'&&['localhost','127.0.0.1','::1'].indexOf(host)<0)F('warning','远程 `url` 用的是明文 http；令牌会以未加密方式传输');}}
+ const args=cfg.args;
+ if(args!==undefined){
+  if(!Array.isArray(args)||!args.every(a=>typeof a==='string'))F('error','`args` 必须是字符串列表');
+  else if(args.some(looksSecret))F('warning','某个 `args` 条目看起来像硬编码的密钥；请改用 env 传入');}
+ function stringMap(field,value){
+  if(!value||typeof value!=='object'||Array.isArray(value)){F('error','`'+field+'` 必须是字符串对象/表');return;}
+  for(const k of Object.keys(value)){const v=value[k];
+   if(typeof v!=='string')F('error','`'+field+'.'+k+'` 必须是字符串');
+   else if(looksSecret(v))F('warning','`'+field+'.'+k+'` 看起来像硬编码的密钥；请改为引用环境变量，尤其是这个文件会提交到仓库时');}}
+ if('env' in cfg)stringMap('env',cfg.env);
+ for(const f of ['headers','http_headers'])if(f in cfg)stringMap(f,cfg[f]);
+ if(dialect==='json'){
+  const t=cfg.type;
+  if(['http','sse','streamable-http'].indexOf(t)>=0&&command!==undefined&&url===undefined)F('warning','`type` is '+t+' 但只设置了 `command`；远程类型需要 `url`');
+  if(t==='stdio'&&url!==undefined&&command===undefined)F('warning','`type` 是 stdio 但只设置了 `url`；stdio 需要 `command`');
+  if('env_vars' in cfg||'bearer_token_env_var' in cfg)F('warning','`env_vars`/`bearer_token_env_var` 是 Codex TOML 字段；JSON 客户端会忽略');
+ }else{
+  if('headers' in cfg)F('warning','Codex 用的是 `http_headers`，不是 `headers`');
+  if('type' in cfg)F('warning','Codex 根据 `command`/`url` 推断传输方式；`type` 会被忽略');
+  const ev=cfg.env_vars;
+  if(ev!==undefined&&(!Array.isArray(ev)||!ev.every(v=>typeof v==='string')))F('error','`env_vars` 必须是变量名列表');
+  const to=cfg.startup_timeout_sec;
+  if(to!==undefined&&(typeof to!=='number'||to<=0))F('error','`startup_timeout_sec` 必须是正数');}
+}
+function parseTomlValue(s){
+ s=s.trim();
+ if(s.startsWith('"')&&s.endsWith('"')){try{return JSON.parse(s);}catch(e){return s.slice(1,-1);}}
+ if(s.startsWith("'")&&s.endsWith("'"))return s.slice(1,-1);
+ if(s.startsWith('{')&&s.endsWith('}')){const inner=s.slice(1,-1).trim();const obj={};if(!inner)return obj;
+  const parts=[];let cur='',q=null,depth=0;
+  for(const ch of inner){if(q){cur+=ch;if(ch===q)q=null;}
+   else if(ch==='"'||ch==="'"){q=ch;cur+=ch;}
+   else if(ch==='{'||ch==='['){depth++;cur+=ch;}
+   else if(ch==='}'||ch===']'){depth--;cur+=ch;}
+   else if(ch===','&&depth===0){parts.push(cur);cur='';}
+   else cur+=ch;}
+  if(cur.trim())parts.push(cur);
+  for(const part of parts){const i=part.indexOf('=');if(i<0)continue;
+   obj[part.slice(0,i).trim().replace(/^["']|["']$/g,'')]=parseTomlValue(part.slice(i+1));}
+  return obj;}
+ if(s.startsWith('[')&&s.endsWith(']')){const inner=s.slice(1,-1).trim();if(!inner)return[];
+  const parts=[];let cur='',q=null;for(const ch of inner){if(q){cur+=ch;if(ch===q)q=null;}else if(ch==='"'||ch==="'"){q=ch;cur+=ch;}else if(ch===','){parts.push(cur);cur='';}else cur+=ch;}
+  if(cur.trim())parts.push(cur);return parts.map(parseTomlValue);}
+ if(s==='true')return true;if(s==='false')return false;
+ const n=Number(s);if(s!==''&&!isNaN(n))return n;
+ return s;
+}
+function parseToml(text){
+ const root={};let cur=root;
+ for(let raw of text.split(/\r?\n/)){
+  let line=raw.trim();if(!line||line.startsWith('#'))continue;
+  const tm=/^\[([^\]]+)\]$/.exec(line);
+  if(tm){cur=root;for(const part of tm[1].split('.').map(x=>x.trim().replace(/^["']|["']$/g,''))){
+    if(!cur[part]||typeof cur[part]!=='object')cur[part]={};cur=cur[part];}continue;}
+  const i=line.indexOf('=');if(i<0)throw new Error('无效的 TOML 行：'+line.slice(0,40));
+  const key=line.slice(0,i).trim().replace(/^["']|["']$/g,'');
+  let val=line.slice(i+1).trim();
+  const hash=val.indexOf(' #');if(hash>0&&val[0]!=='"'&&val[0]!=="'")val=val.slice(0,hash).trim();
+  cur[key]=parseTomlValue(val);}
+ return root;
+}
+function mcpCheck(text){
+ const findings=[];const trimmed=text.trim();
+ const isJson=trimmed.startsWith('{');
+ if(isJson){
+  let data;try{data=JSON.parse(text);}catch(e){findings.push({level:'error',server:'-',message:'JSON 无效：'+e.message});return {findings:findings,servers:0};}
+  if(!data||typeof data!=='object'||Array.isArray(data)){findings.push({level:'error',server:'-',message:'顶层必须是 JSON 对象'});return {findings:findings,servers:0};}
+  if('mcp_servers' in data){findings.push({level:'error',server:'-',message:'根键 `mcp_servers` 是 Codex TOML 写法；JSON 客户端期望 `mcpServers`（VS Code 用 `servers`）'});return {findings:findings,servers:0};}
+  const servers=('mcpServers' in data)?data.mcpServers:data.servers;
+  if(servers===undefined){findings.push({level:'error',server:'-',message:'没找到 `mcpServers`（或 VS Code 的 `servers`）对象；客户端会看到零个服务器'});return {findings:findings,servers:0};}
+  if(!servers||typeof servers!=='object'||Array.isArray(servers)){findings.push({level:'error',server:'-',message:'`mcpServers` 必须是「名称 -> 服务器」的对象'});return {findings:findings,servers:0};}
+  for(const name of Object.keys(servers))mcpCheckServer(findings,name,servers[name],'json');
+  return {findings:findings,servers:Object.keys(servers).length};
+ }
+ let data;try{data=parseToml(text);}catch(e){findings.push({level:'error',server:'-',message:'TOML 无效：'+e.message});return {findings:findings,servers:0};}
+ if('mcpServers' in data){findings.push({level:'error',server:'-',message:'表 `[mcpServers]` 是 JSON 客户端写法；Codex 期望 `[mcp_servers.<名称>]`'});return {findings:findings,servers:0};}
+ const servers=data.mcp_servers;
+ if(servers===undefined){findings.push({level:'warning',server:'-',message:'没找到 `[mcp_servers.<名称>]` 表；Codex 在这个文件里会看到零个 MCP 服务器'});return {findings:findings,servers:0};}
+ if(!servers||typeof servers!=='object'||Array.isArray(servers)){findings.push({level:'error',server:'-',message:'`mcp_servers` 必须是服务器表'});return {findings:findings,servers:0};}
+ for(const name of Object.keys(servers))mcpCheckServer(findings,name,servers[name],'toml');
+ return {findings:findings,servers:Object.keys(servers).length};
+}
+/* ---------- exif-strip ---------- */
+function jpegOrientation(app1){
+ if(app1.length<6||String.fromCharCode.apply(null,Array.from(app1.slice(0,4)))!=='Exif')return null;
+ const tiff=app1.slice(6);if(tiff.length<8)return null;
+ const le=tiff[0]===0x49&&tiff[1]===0x49, be=tiff[0]===0x4d&&tiff[1]===0x4d;
+ if(!le&&!be)return null;
+ const u16=o=>le?tiff[o]|(tiff[o+1]<<8):(tiff[o]<<8)|tiff[o+1];
+ const u32=o=>le?(tiff[o]|(tiff[o+1]<<8)|(tiff[o+2]<<16)|(tiff[o+3]<<24))>>>0:((tiff[o]<<24)|(tiff[o+1]<<16)|(tiff[o+2]<<8)|tiff[o+3])>>>0;
+ try{const ifd=u32(4);const count=u16(ifd);
+  for(let i=0;i<count;i++){const e=ifd+2+i*12;if(u16(e)===0x0112)return u16(e+8);}}catch(err){return null;}
+ return null;
+}
+function stripJpeg(data){
+ if(!(data[0]===0xff&&data[1]===0xd8))throw new Error('不是 JPEG 文件（缺少 SOI 标记）');
+ const DROP={0xe1:'APP1',0xed:'APP13',0xfe:'COM'};
+ const chunks=[data.slice(0,2)],removed=[],warnings=[];let pos=2;
+ while(pos<data.length){
+  if(data[pos]!==0xff)throw new Error('JPEG 损坏：偏移处应为标记 '+pos);
+  const marker=data[pos+1];if(marker===undefined)throw new Error('truncated JPEG');
+  if(marker===0xda){chunks.push(data.slice(pos));return {bytes:concatBytes(chunks),removed:removed,warnings:warnings};}
+  if(marker===0xd9){chunks.push(data.slice(pos,pos+2));return {bytes:concatBytes(chunks),removed:removed,warnings:warnings};}
+  if((marker>=0xd0&&marker<=0xd7)||marker===0x01){chunks.push(data.slice(pos,pos+2));pos+=2;continue;}
+  if(pos+4>data.length)throw new Error('JPEG 段头被截断');
+  const segLen=(data[pos+2]<<8)|data[pos+3];
+  if(segLen<2||pos+2+segLen>data.length)throw new Error('JPEG 段长度损坏');
+  const payload=data.slice(pos+4,pos+2+segLen);
+  if(DROP[marker]){
+   let detail='';
+   const head=String.fromCharCode.apply(null,Array.from(payload.slice(0,64))).toLowerCase();
+   if(marker===0xe1&&head.startsWith('exif')){detail='EXIF';const o=jpegOrientation(payload);
+    if(o!==null&&o!==1)warnings.push('EXIF 方向标记为 '+o+'；清掉后有些查看器可能把照片显示成旋转的——如果看起来歪了，请先旋转像素再处理');}
+   else if(marker===0xe1&&head.indexOf('xmp')>=0)detail='XMP';
+   removed.push({segment:DROP[marker],detail:detail,bytes:2+segLen});
+  }else chunks.push(data.slice(pos,pos+2+segLen));
+  pos+=2+segLen;}
+ throw new Error('JPEG 被截断：没找到扫描数据（SOS）');
+}
+const PNG_SIG=[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a];
+function concatBytes(chunks){let n=0;chunks.forEach(c=>n+=c.length);const out=new Uint8Array(n);let o=0;chunks.forEach(c=>{out.set(c,o);o+=c.length;});return out;}
+function stripPng(data){
+ if(!PNG_SIG.every((b,i)=>data[i]===b))throw new Error('不是 PNG 文件（缺少签名）');
+ const DROP=new Set(['eXIf','tEXt','zTXt','iTXt','tIME']);
+ const chunks=[data.slice(0,8)],removed=[];let pos=8,seen=false;
+ while(pos<data.length){
+  if(pos+8>data.length)throw new Error('PNG 块头被截断');
+  const len=((data[pos]<<24)|(data[pos+1]<<16)|(data[pos+2]<<8)|data[pos+3])>>>0;
+  const type=String.fromCharCode(data[pos+4],data[pos+5],data[pos+6],data[pos+7]);
+  const end=pos+12+len;
+  if(end>data.length)throw new Error('PNG 块被截断 '+type);
+  if(DROP.has(type))removed.push({segment:type,detail:'',bytes:12+len});
+  else chunks.push(data.slice(pos,end));
+  pos=end;if(type==='IEND'){seen=true;break;}}
+ if(!seen)throw new Error('PNG 被截断：没有 IEND 块');
+ return {bytes:concatBytes(chunks),removed:removed,warnings:[]};
+}
+function exifStrip(data){
+ if(data[0]===0xff&&data[1]===0xd8){const r=stripJpeg(data);r.format='jpeg';return r;}
+ if(PNG_SIG.every((b,i)=>data[i]===b)){const r=stripPng(data);r.format='png';return r;}
+ throw new Error('不支持的格式（只支持 JPEG 和 PNG；不支持 HEIC/WebP）');
+}
+/* ---------- export-peek ---------- */
+const SENSITIVE=[
+['私信',['message','chat_history','chats','direct_message','inbox','mail','mbox','conversation']],
+['IP / 登录日志',['ip_log','ip_logs','login','session','device','security_log','access_log','auth_log']],
+['位置',['位置','gps','geo','places','timeline','location_history']],
+['联系人',['contact','address_book','friends','followers','following','subscribers']],
+['凭据',['password','credential','token','cookie','secret','api_key','apikey','.env','keychain','vault']],
+['支付',['payment','billing','invoice','order','purchase','receipt','transaction','card']],
+['健康',['健康','medical','fitness','heart_rate','sleep']],
+['身份',['passport','id_card','身份','birth','ssn','tax','profile']],
+['搜索 / 观看历史',['search_history','watch_history','browsing','browser_history','my_activity','history']],
+['照片 / 媒体',['photo','video','media','image','album']]];
+const EXEC_EXTS=new Set('.exe .dll .so .dylib .sh .bat .cmd .ps1 .msi .dmg .pkg .app .scr .com .jar .apk'.split(' '));
+const ARCH_EXTS=new Set('.zip .tar .gz .tgz .7z .rar .bz2 .xz'.split(' '));
+function classifyName(path){const p=path.toLowerCase().replace(/\\/g,'/');const hits=[];
+ for(const pair of SENSITIVE)if(pair[1].some(n=>p.indexOf(n)>=0))hits.push(pair[0]);return hits;}
+function entryFlags(name,isSymlink,encrypted,size,compressed){
+ const flags=[];const norm=name.replace(/\\/g,'/');
+ const parts=norm.split('/').filter(s=>s!==''&&s!=='.');
+ if(norm.startsWith('/')||/^[A-Za-z]:/.test(norm))flags.push('绝对路径');
+ if(parts.indexOf('..')>=0)flags.push('路径穿越 (..)');
+ if(isSymlink)flags.push('符号链接');
+ if(encrypted)flags.push('加密条目');
+ const m=/(\.[^./]+)$/.exec(norm.replace(/\/$/,''));const ext=m?m[1].toLowerCase():'';
+ if(EXEC_EXTS.has(ext))flags.push('可执行文件');
+ if(ARCH_EXTS.has(ext)&&!norm.endsWith('/'))flags.push('嵌套压缩包');
+ if(size>=10*1024*1024&&compressed>0&&size/compressed>100)flags.push('极端压缩比 '+Math.floor(size/compressed)+':1');
+ return flags;
+}
+function zipPeek(data){
+ const dv=new DataView(data.buffer,data.byteOffset,data.byteLength);
+ let eocd=-1;const min=Math.max(0,data.length-22-65536);
+ for(let i=data.length-22;i>=min;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw new Error('不是 ZIP 文件（没有中央目录结束记录）');
+ let count=dv.getUint16(eocd+10,true);
+ let cdSize=dv.getUint32(eocd+12,true),cdOff=dv.getUint32(eocd+16,true);
+ if(count===0xffff||cdSize===0xffffffff||cdOff===0xffffffff){
+  let loc=-1;for(let i=eocd-20;i>=Math.max(0,eocd-20-1024);i--){if(dv.getUint32(i,true)===0x07064b50){loc=i;break;}}
+  if(loc<0)throw new Error('没找到 ZIP64 定位记录');
+  const z64off=Number(dv.getBigUint64(loc+8,true));
+  if(dv.getUint32(z64off,true)!==0x06064b50)throw new Error('没找到 ZIP64 记录');
+  count=Number(dv.getBigUint64(z64off+32,true));
+  cdSize=Number(dv.getBigUint64(z64off+40,true));
+  cdOff=Number(dv.getBigUint64(z64off+48,true));}
+ const entries=[];let pos=cdOff;const dec=new TextDecoder('utf-8');
+ for(let n=0;n<count;n++){
+  if(pos+46>data.length||dv.getUint32(pos,true)!==0x02014b50)throw new Error('ZIP 中央目录损坏');
+  const flags=dv.getUint16(pos+8,true);
+  const dostime=dv.getUint16(pos+12,true),dosdate=dv.getUint16(pos+14,true);
+  let compressed=dv.getUint32(pos+20,true),size=dv.getUint32(pos+24,true);
+  const nameLen=dv.getUint16(pos+28,true),extraLen=dv.getUint16(pos+30,true),commentLen=dv.getUint16(pos+32,true);
+  const extAttr=dv.getUint32(pos+38,true);
+  const name=dec.decode(data.slice(pos+46,pos+46+nameLen));
+  const extraStart=pos+46+nameLen;let ep=extraStart;
+  while(ep+4<=extraStart+extraLen){const id=dv.getUint16(ep,true),sz=dv.getUint16(ep+2,true);
+   if(id===0x0001){let q=ep+4;
+    if(size===0xffffffff){size=Number(dv.getBigUint64(q,true));q+=8;}
+    if(compressed===0xffffffff){compressed=Number(dv.getBigUint64(q,true));q+=8;}}
+   ep+=4+sz;}
+  const mode=(extAttr>>>16)&0xffff;
+  const isSymlink=(mode&0xf000)===0xa000;
+  const y=((dosdate>>9)&0x7f)+1980,mo=(dosdate>>5)&0x0f,da=dosdate&0x1f;
+  const date=(y&&mo&&da)?y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0'):'';
+  entries.push({name:name,size:size,compressed:compressed,is_dir:name.endsWith('/'),date:date,
+   flags:entryFlags(name,isSymlink,!!(flags&1),size,compressed),sensitive:classifyName(name)});
+  pos+=46+nameLen+extraLen+commentLen;}
+ const files=entries.filter(e=>!e.is_dir);
+ const names={},lower={};
+ files.forEach(e=>{names[e.name]=(names[e.name]||0)+1;const l=e.name.toLowerCase();lower[l]=(lower[l]||0)+1;});
+ const duplicates=Object.keys(names).filter(n=>names[n]>1).sort();
+ const dupLower=new Set(duplicates.map(d=>d.toLowerCase()));
+ const caseCollisions=Object.keys(lower).filter(n=>lower[n]>1&&!dupLower.has(n)).sort();
+ const sensitive={};
+ files.forEach(e=>e.sensitive.forEach(c=>{(sensitive[c]=sensitive[c]||[]).push(e.name);}));
+ Object.keys(sensitive).forEach(k=>sensitive[k].sort());
+ const dates=files.map(e=>e.date).filter(Boolean).sort();
+ return {entries:entries,files:files.length,directories:entries.length-files.length,
+  uncompressed_bytes:files.reduce((s,e)=>s+e.size,0),
+  compressed_bytes:files.reduce((s,e)=>s+e.compressed,0),
+  date_range:dates.length?[dates[0],dates[dates.length-1]]:null,
+  sensitive_categories:sensitive,
+  flagged_entries:files.filter(e=>e.flags.length).map(e=>({name:e.name,flags:e.flags})),
+  duplicate_names:duplicates,case_collisions:caseCollisions,
+  largest_files:files.slice().sort((a,b)=>b.size-a.size).slice(0,10).map(e=>({name:e.name,bytes:e.size}))};
+}
+function humanBytes(n){const units=['B','KiB','MiB','GiB','TiB'];let i=0;
+ while(Math.abs(n)>=1024&&i<units.length-1){n/=1024;i++;}
+ return (i===0?Math.round(n):n.toFixed(1))+' '+units[i];}
+if(typeof module!=='undefined'&&module.exports){module.exports={pasteRedact:pasteRedact,pasteRestore:pasteRestore,harSanitize:harSanitize,mcpCheck:mcpCheck,exifStrip:exifStrip,zipPeek:zipPeek,humanBytes:humanBytes};}
+</script>
+<script>
+(function(){
+'use strict';
+var GH='https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/';
+var tools=[
+{id:'paste-redact',name:'paste-redact',desc:'把日志粘贴给 AI 之前，先在本地把密钥和个人数据脱敏。相同的值用相同的占位符——AI 回复后可以一键还原。'},
+{id:'har-sanitize',name:'har-sanitize',desc:'把 HAR 抓包发给客服或 AI 之前先清理：Cookie、Authorization、URL/正文里的令牌和密码都会变成 [REDACTED]，结构保持不变。'},
+{id:'mcp-doctor',name:'mcp-doctor',desc:'检查 MCP 配置（Claude/Cursor JSON、VS Code servers、Codex TOML）里会导致静默失败的错误。只报告键名，绝不显示值。'},
+{id:'exif-strip',name:'exif-strip',desc:'清掉照片的 EXIF/GPS/XMP/IPTC 和 PNG 文本块，不重新编码像素，保留 ICC 色彩配置。'},
+{id:'export-peek',name:'export-peek',desc:'分享或解压数据导出 ZIP 之前，先看看里面有什么。只读中央目录——文件名、大小、日期——不读内容。'}];
+var main=document.getElementById('main'),tabs=document.getElementById('tabs');
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function btn(label,fn,ghost){var b=el('button','act'+(ghost?' ghost':''),label);b.type='button';b.addEventListener('click',fn);return b;}
+function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function copyText(t,status){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){status.textContent='已复制。';},function(){status.textContent='复制失败——请手动选择文本。';});}else status.textContent='剪贴板不可用——请手动选择文本。';}
+function dropZone(label,onFile){
+ var d=el('div','drop',label);var input=document.createElement('input');input.type='file';input.style.display='none';
+ d.appendChild(document.createElement('br'));
+ var b=btn('选择文件',function(){input.click();},true);d.appendChild(b);d.appendChild(input);
+ input.addEventListener('change',function(){if(input.files[0])onFile(input.files[0]);});
+ ['dragover','dragenter'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.add('over');});});
+ ['dragleave','drop'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.remove('over');});});
+ d.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)onFile(f);});
+ return d;
+}
+var sections={};
+tools.forEach(function(t,i){
+ var b=el('button',null,t.name);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===0?'true':'false');
+ b.addEventListener('click',function(){
+  tools.forEach(function(x){sections[x.id].classList.toggle('active',x.id===t.id);});
+  Array.prototype.forEach.call(tabs.children,function(c){c.setAttribute('aria-selected',c===b?'true':'false');});});
+ tabs.appendChild(b);
+ var s=el('section',i===0?'active':'');s.id='tool-'+t.id;
+ s.appendChild(el('h2',null,t.name));
+ s.appendChild(el('p','desc',t.desc));
+ var link=el('p');var a=el('a',null,'GitHub 源码与命令行版');a.href=GH+t.id;link.appendChild(a);s.appendChild(link);
+ main.appendChild(s);sections[t.id]=s;
+});
+/* paste-redact */
+(function(){var s=sections['paste-redact'];
+ var ta=el('textarea');ta.value='2026-12-30 登录失败 demo.user@example.com 来自 203.0.113.7\n手机 13812345678，api_key=sk-demo1234567890abcdef\nAuthorization: Bearer abcdefghijklmnopqrstuvwxyz0123456789';
+ s.appendChild(ta);
+ var status=el('p','status'),out=el('div','out');out.style.display='none';
+ var mapping=null;
+ var row=el('div','row');
+ row.appendChild(btn('脱敏',function(){
+  var r=pasteRedact(ta.value);mapping=r.mapping;out.textContent=r.text;out.style.display='block';
+  var parts=Object.keys(r.counts).sort().map(function(k){return k+' x'+r.counts[k];});
+  status.textContent=parts.length?('已脱敏：'+parts.join('，')):'没找到敏感内容。';}));
+ row.appendChild(btn('复制结果',function(){copyText(out.textContent,status);},true));
+ row.appendChild(btn('还原占位符',function(){
+  if(!mapping){status.textContent='请先脱敏一段文本。';return;}
+  out.textContent=pasteRestore(out.textContent||ta.value,mapping);out.style.display='block';
+  status.textContent='已在本地还原。';},true));
+ s.appendChild(row);s.appendChild(status);s.appendChild(out);
+ s.appendChild(el('p','desc','上面的示例是虚构的。你的文本不会离开这个页面。'));
+})();
+/* har-sanitize */
+(function(){var s=sections['har-sanitize'];
+ var example={log:{version:'1.2',entries:[{request:{method:'POST',url:'https://api.example.com/login?token=demo-token-123&next=/home',headers:[{name:'Cookie',value:'session=demo-session-value'},{name:'Authorization',value:'Bearer demo-bearer-token-123456'}],cookies:[{name:'session',value:'demo-session-value'}],queryString:[{name:'token',value:'demo-token-123'}],postData:{mimeType:'application/json',text:JSON.stringify({user:'demo',password:'demo-password'})}},response:{status:200,headers:[{name:'Set-Cookie',value:'session=demo; HttpOnly'}],content:{mimeType:'application/json',text:JSON.stringify({ok:true,api_key:'sk-demo1234567890abcdef'})}}}]}};
+ var ta=el('textarea');ta.value=JSON.stringify(example,null,2);s.appendChild(ta);
+ var status=el('p','status'),out=el('div','out');out.style.display='none';var cleanText='';
+ function run(text){try{var data=JSON.parse(text);var r=harSanitize(data);cleanText=JSON.stringify(r.data,null,2);
+   out.textContent=cleanText;out.style.display='block';
+   var total=Object.values(r.counts).reduce(function(a,b){return a+b;},0);
+   var parts=Object.keys(r.counts).sort().map(function(k){return k+'='+r.counts[k];});
+   status.textContent=total+' 处已脱敏'+(parts.length?': '+parts.join(', '):'');
+  }catch(e){status.textContent='错误：'+e.message;status.className='status err';}}
+ var row=el('div','row');
+ row.appendChild(btn('清理',function(){status.className='status';run(ta.value);}));
+ row.appendChild(btn('复制清理后的 HAR',function(){copyText(cleanText,status);},true));
+ row.appendChild(btn('下载清理后的 HAR',function(){if(cleanText)download('clean.har',new Blob([cleanText],{type:'application/json'}));},true));
+ s.appendChild(row);
+ s.appendChild(dropZone('把 .har 文件拖到这里，或',function(f){f.text().then(function(t){ta.value=t;status.className='status';run(t);});}));
+ s.appendChild(status);s.appendChild(out);
+ s.appendChild(el('p','desc','上面的示例是虚构的。'));
+})();
+/* mcp-doctor */
+(function(){var s=sections['mcp-doctor'];
+ var example={mcpServers:{demo:{command:['npx','-y','demo-server'],env:{API_KEY:'sk-demo1234567890abcdef'}},remote:{url:'http://mcp.example.com/sse'},empty:{}}};
+ var ta=el('textarea');ta.value=JSON.stringify(example,null,2);s.appendChild(ta);
+ var status=el('p','status'),out=el('div','out');out.style.display='none';
+ var row=el('div','row');
+ row.appendChild(btn('检查配置',function(){
+  var r=mcpCheck(ta.value);out.style.display='block';out.textContent='';
+  if(!r.findings.length)out.textContent='没发现问题。';
+  r.findings.forEach(function(f){var line=el('div',f.level==='error'?'err':'warn',(f.level==='error'?'错误':'警告')+'：['+f.server+'] '+f.message);out.appendChild(line);});
+  var errs=r.findings.filter(function(f){return f.level==='error';}).length;
+  status.textContent=r.servers+' 个服务器，'+errs+' 个错误，'+(r.findings.length-errs)+' 个警告。不会显示任何值。';}));
+ row.appendChild(btn('载入 TOML 示例',function(){
+  ta.value='[mcp_servers.demo]\ncommand = "npx"\nargs = ["-y", "demo-server"]\n\n[mcp_servers.demo.env]\nAPI_KEY = "${API_KEY}"\n\n[mcp_servers.remote]\nurl = "https://mcp.example.com/sse"\nheaders = { Authorization = "Bearer demo-token-1234567890" }\n';},true));
+ s.appendChild(row);s.appendChild(status);s.appendChild(out);
+ s.appendChild(el('p','desc','粘贴 JSON（mcpServers / servers）或 Codex TOML（[mcp_servers.名称]）。示例是虚构的。'));
+})();
+/* exif-strip */
+(function(){var s=sections['exif-strip'];
+ var status=el('p','status'),out=el('div','out');out.style.display='none';
+ function handle(f){f.arrayBuffer().then(function(buf){
+   try{var r=exifStrip(new Uint8Array(buf));
+    var again=exifStrip(r.bytes);
+    out.style.display='block';out.textContent='';
+    out.appendChild(el('div',null,f.name+' ('+r.format+'): '+(r.removed.length?('已移除 '+r.removed.map(function(x){return x.segment+(x.detail?' ('+x.detail+')':'')+' '+x.bytes+'B';}).join(', ')):'没找到元数据段')));
+    out.appendChild(el('div','ok','清理后复检：'+(again.removed.length?'仍有元数据':'干净')+'。像素未动，ICC 已保留。'));
+    r.warnings.forEach(function(w){out.appendChild(el('div','warn','警告：'+w));});
+    var name=f.name.replace(/(\.[^.]+)$/,'.clean$1');if(name===f.name)name=f.name+'.clean';
+    var row=el('div','row');row.appendChild(btn('下载 '+name,function(){
+     download(name,new Blob([r.bytes],{type:r.format==='jpeg'?'image/jpeg':'image/png'}));}));
+    out.appendChild(row);status.textContent='';
+   }catch(e){status.textContent='错误：'+e.message;status.className='status err';}});}
+ s.appendChild(dropZone('把 JPEG 或 PNG 照片拖到这里，或',handle));
+ var row=el('div','row');
+ row.appendChild(btn('试试虚构 PNG 示例',function(){
+  function chunk(type,data){var len=data.length;var b=new Uint8Array(12+len);var dv=new DataView(b.buffer);
+   dv.setUint32(0,len);for(var i=0;i<4;i++)b[4+i]=type.charCodeAt(i);b.set(data,8);return b;}
+  function str(s2){return new TextEncoder().encode(s2);}
+  var ihdr=new Uint8Array(13);var dv=new DataView(ihdr.buffer);dv.setUint32(0,1);dv.setUint32(4,1);ihdr[8]=8;ihdr[9]=2;
+  var parts=[new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),chunk('IHDR',ihdr),
+   chunk('tEXt',str('Comment\0fictional demo')),chunk('eXIf',str('II*\0demo')),chunk('tIME',new Uint8Array(7)),
+   chunk('IDAT',new Uint8Array([0x78,0x9c,0x63,0x60,0x60,0x60,0x00,0x00,0x00,0x04,0x00,0x01])),chunk('IEND',new Uint8Array(0))];
+  var total=parts.reduce(function(a,c){return a+c.length;},0);var all=new Uint8Array(total);var o=0;
+  parts.forEach(function(c){all.set(c,o);o+=c.length;});
+  handle(new File([all],'demo.png',{type:'image/png'}));},true));
+ s.appendChild(row);s.appendChild(status);s.appendChild(out);
+})();
+/* export-peek */
+(function(){var s=sections['export-peek'];
+ var status=el('p','status'),out=el('div');var last=null,lastName='';
+ var totalsLabel=el('label','chk');var totals=document.createElement('input');totals.type='checkbox';
+ totalsLabel.appendChild(totals);totalsLabel.appendChild(document.createTextNode(' 仅看汇总（隐藏所有文件名）'));
+ totals.addEventListener('change',function(){if(last)render();});
+ function render(){
+  var r=last,hide=totals.checked;out.textContent='';
+  var box=el('div','out');
+  box.appendChild(el('div',null,lastName+': '+r.files+' 个文件，'+r.directories+' 个文件夹，'+humanBytes(r.uncompressed_bytes)+' 解压后，'+humanBytes(r.compressed_bytes)+' 压缩后'));
+  if(r.date_range)box.appendChild(el('div',null,'条目日期：'+r.date_range[0]+' .. '+r.date_range[1]));
+  var cats=Object.keys(r.sensitive_categories);
+  box.appendChild(el('div',null,cats.length?'疑似敏感文件（仅按文件名判断，未读内容）：':'疑似敏感文件：按文件名看没有'));
+  cats.forEach(function(c){box.appendChild(el('div','warn','  '+c+': '+r.sensitive_categories[c].length+' 个文件'));
+   if(!hide)r.sensitive_categories[c].slice(0,10).forEach(function(n){box.appendChild(el('div',null,'    '+n));});});
+  if(r.flagged_entries.length){box.appendChild(el('div',null,'压缩包安全标记：'));
+   r.flagged_entries.slice(0,20).forEach(function(f){box.appendChild(el('div','err','  '+(hide?'（已隐藏）':f.name)+': '+f.flags.join(', ')));});}
+  if(r.duplicate_names.length)box.appendChild(el('div','warn','重名条目：'+r.duplicate_names.length+(hide?'':' ('+r.duplicate_names.slice(0,10).join(', ')+')')));
+  if(r.case_collisions.length)box.appendChild(el('div','warn','忽略大小写的重名：'+r.case_collisions.length));
+  out.appendChild(box);
+  if(!hide&&r.entries.length){
+   var table=el('table');var head=el('tr');
+   ['名称','大小','日期','标记'].forEach(function(h){head.appendChild(el('th',null,h));});table.appendChild(head);
+   r.entries.slice(0,200).forEach(function(e){var tr=el('tr');
+    tr.appendChild(el('td',null,e.name));tr.appendChild(el('td',null,e.is_dir?'':humanBytes(e.size)));
+    tr.appendChild(el('td',null,e.date));tr.appendChild(el('td',null,e.flags.join(', ')));table.appendChild(tr);});
+   out.appendChild(table);
+   if(r.entries.length>200)out.appendChild(el('p','desc','只显示前 200 条，共 '+r.entries.length+' 条。'));}}
+ function handle(f){f.arrayBuffer().then(function(buf){
+   try{last=zipPeek(new Uint8Array(buf));lastName=f.name;status.textContent='';render();}
+   catch(e){status.textContent='错误：'+e.message;status.className='status err';}});}
+ s.appendChild(dropZone('把数据导出 .zip 拖到这里，或',handle));
+ var row=el('div','row');row.appendChild(totalsLabel);
+ row.appendChild(btn('试试虚构 ZIP 示例',function(){
+  function makeZip(files){
+   var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+   files.forEach(function(pair){var name=enc.encode(pair[0]),data=enc.encode(pair[1]);
+    var local=new Uint8Array(30+name.length+data.length);var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);
+    dv.setUint16(26,name.length,true);local.set(name,30);local.set(data,30+name.length);chunks.push(local);
+    var cen=new Uint8Array(46+name.length);var cv=new DataView(cen.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+    cv.setUint16(12,0x5800,true);cv.setUint16(14,0x5c21,true);
+    cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);
+    cv.setUint32(42,offset,true);cen.set(name,46);central.push(cen);offset+=local.length;});
+   var cdSize=central.reduce(function(a,c){return a+c.length;},0);
+   var end=new Uint8Array(22);var ev=new DataView(end.buffer);
+   ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+   ev.setUint32(12,cdSize,true);ev.setUint32(16,offset,true);
+   var all=chunks.concat(central,[end]);var total=all.reduce(function(a,c){return a+c.length;},0);
+   var out2=new Uint8Array(total);var o=0;all.forEach(function(c){out2.set(c,o);o+=c.length;});return out2;}
+  var zip=makeZip([['conversations.json','{}'],['messages/inbox/demo/message_1.json','{}'],
+   ['security/ip_logs.json','[]'],['photos/album/demo.jpg','x'],['profile.json','{}'],['readme.txt','hi']]);
+  handle(new File([zip],'demo-export.zip',{type:'application/zip'}));},true));
+ s.appendChild(row);s.appendChild(status);s.appendChild(out);
+})();
+})();
+</script>
+</body>
+</html>
