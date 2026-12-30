@@ -19,7 +19,7 @@
 - **测试结果**：`python3 scripts/check_tool.py tools/export-peek` 输出 PASS；test.py 23 项断言全过（含敏感分类、内容绝不打印、--check 退出码、--totals-only 隐藏文件名、路径穿越/绝对路径/符号链接/可执行/嵌套包/重名/大小写重名标记、多分卷、目录模式、坏输入退出码 2、极端压缩比）。
 - **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下（个人日记式，无天数计数/系列标签/emoji）；不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制），故不列入；其他海外社区未核对自我推广规则前不推荐。
   > Year-end data exports keep landing in my downloads, and each ZIP quietly mixes chats, IP logs and photos. Tonight I made export-peek, a small local CLI that lists what is inside an export archive without extracting it or reading any file contents. It flags sensitive-looking file names and unsafe entries like path traversal or symlinks, and a totals-only mode hides every file name when I want to share the report.
-  > https://github.com/linham821/nightly-tool-forge/tree/main/tools/export-peek
+  > https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/export-peek
 
 ## 2026-12-29（夜间跑批）
 
@@ -38,7 +38,7 @@
 - **测试结果**：`python3 scripts/check_tool.py tools/exif-strip` 输出 PASS；test.py 25 项断言全过（含 EXIF/XMP/IPTC/COM 与 eXIf/tEXt/zTXt/iTXt/tIME 删除、ICC/iCCP 保留、扫描数据与 IDAT 逐字节不变、方向警告、损坏文件拒绝、--check 退出码、批量 .clean 副本、JSON 报告）。
 - **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下（个人日记式，无天数计数/系列标签/emoji）；不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制），故不列入；其他海外社区未核对自我推广规则前不推荐。
   > Tonight I made a small CLI for something I keep forgetting: photos carry GPS coordinates and camera serials inside the file. exif-strip removes EXIF/XMP/IPTC metadata from JPEGs and PNGs locally, in batches, without re-encoding the pixels. It keeps the ICC profile, warns if the orientation flag would have rotated the photo, and --check mode exits non-zero if metadata is still there, so it can sit in a script before I share anything.
-  > https://github.com/linham821/nightly-tool-forge/tree/main/tools/exif-strip
+  > https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/exif-strip
 
 ## 2026-12-28（夜间跑批 · Day 3）
 
@@ -57,7 +57,7 @@
 - **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下；备选 V2EX「分享创造」。不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制），故不列入；其他海外社区未核对自我推广规则前不推荐。
   > Day 3: mcp-doctor — MCP configs fail silently when formats get mixed up: Claude/Cursor use mcpServers in JSON, Codex uses [mcp_servers] in TOML. This little local checker flags that and other mistakes, without printing secret values.
   > python3 tool.py .
-  > https://github.com/linham821/nightly-tool-forge/tree/main/tools/mcp-doctor
+  > https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/mcp-doctor
 
 ## 2026-12-27（夜间跑批 · Day 2）
 
@@ -73,7 +73,7 @@
 - **周日大项目里程碑**：最高分大项目 safe-paste 的步骤 1 已于今日早些时候完成（见下一条），本晚优先保证小工具质量，步骤 2（测试向量抽 JSON）留待下个周日。
 - **测试结果**：`python3 scripts/check_tool.py tools/har-sanitize` 输出 PASS；test.py 21 项断言全过（含 Cookie/Auth/URL 参数/JSON 正文脱敏、非敏感信息保留、--strip-bodies、--check 退出码、stdin 模式、脱敏后复检为 0）。
 - **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下；备选 V2EX「分享创造」。不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制），故不列入。
-  > Day 2: har-sanitize — a HAR file carries your live session cookies, so attaching one to a support ticket is risky. This zero-dependency CLI redacts cookies, auth headers and tokens locally while keeping the trace readable. Usage: python3 tool.py capture.har -o clean.har https://github.com/linham821/nightly-tool-forge/tree/main/tools/har-sanitize
+  > Day 2: har-sanitize — a HAR file carries your live session cookies, so attaching one to a support ticket is risky. This zero-dependency CLI redacts cookies, auth headers and tokens locally while keeping the trace readable. Usage: python3 tool.py capture.har -o clean.har https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/har-sanitize
 
 ## 2026-12-27（第一个工具）
 
@@ -89,7 +89,7 @@
 - **周日大项目里程碑**：最高分大项目 safe-paste 推进步骤 1（CLI 核心即当晚工具），并建立 `projects/safe-paste/README.md` 写明目标、难度、MVP 与 5 步拆分。
 - **测试结果**：`python3 scripts/check_tool.py tools/paste-redact` 输出 PASS；test.py 20 项断言全过（含身份证/HKID 校验、Luhn、占位符稳定、还原往返、--check 退出码）。
 - **宣发情况**：未发帖（待 Lin 批准）。建议渠道：V2EX「分享创造」（中文开发者、本地工具受众吻合）、Hacker News Show HN（英文开发者）、Reddit r/privacy（隐私工具受众）、少数派（效率工具读者）。文案草稿：
-  > 做了个零依赖小工具 paste-redact：把日志发给 AI 之前，先在本地把 API key、邮箱、手机号、身份证、银行卡替换成 [EMAIL_1] 这类稳定占位符，AI 回复后还能本地还原。纯命令行、不联网，--check 模式可放进 git hook。限制也写清楚了：人名/公司名要自己用 --term 补充，脱敏结果发送前要人工扫一遍。仓库：linham821/nightly-tool-forge
+  > 做了个零依赖小工具 paste-redact：把日志发给 AI 之前，先在本地把 API key、邮箱、手机号、身份证、银行卡替换成 [EMAIL_1] 这类稳定占位符，AI 回复后还能本地还原。纯命令行、不联网，--check 模式可放进 git hook。限制也写清楚了：人名/公司名要自己用 --term 补充，脱敏结果发送前要人工扫一遍。仓库：VyrixLin/nightly-tool-forge
 
 ## 2026-12-27
 
