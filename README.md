@@ -28,6 +28,7 @@ A nightly pipeline that turns recent trends and real user needs into small, test
 
 ```text
 tools/      每晚产出的小工具，一个目录一个
+docs/       GitHub Pages 在线工具网站（单文件，浏览器本地运行）
 projects/   从 IDEAS.md 毕业的大项目
 IDEAS.md    想法池：小工具候补与大项目评分、排队状态
 LOG.md      每晚跑批记录：选题来源、产出、测试与宣发
@@ -35,13 +36,22 @@ RULES.md    选题、质量、安全与发布规范
 scripts/    质量门禁脚本
 ```
 
+## 大项目计划
+
+想法池里的大项目会全部做完，分多天逐步推进，统一放进新仓库 `practical-tools`（实用工具）：
+
+- **data-export-kit**：数据导出包本地处理（清单、剔除敏感文件重打包、聊天导出转 Markdown、年度统计）
+- **agent-context-pack**：把任务文件与报错打包成一份脱敏的上下文包，跨 AI 工具复用
+- **photo-privacy-kit**：本地照片隐私清理套件（EXIF/GPS 查看、无损清理、批量报告）
+- **safe-paste**：本地安全分享套件（CLI、网页版、git 提交前检查共用一套脱敏规则）
+- **local-pdf-kit**：浏览器本地 PDF 小工具集（页数/元数据查看、图片转 PDF，不上传）
+- **local-file-forge**：本地优先文件转换工作台（CSV / JSON / Markdown 表格互转）
+
+每天除当晚小工具外，再推进一个大项目里程碑，六个项目轮换进行。进度与评分见 [IDEAS.md](IDEAS.md)。
+
 ## 原则
 
 - 只做有真实需求证据的工具，不为了日更硬凑半成品。
 - 优先零依赖、本地处理、单文件可交付。
 - 不上传用户数据，不绕过付费墙、DRM 或登录限制。
 - 每个工具都必须有测试或可复现的验证步骤，并写明已知限制。
-
-## License
-
-MIT，见 [LICENSE](LICENSE)。
