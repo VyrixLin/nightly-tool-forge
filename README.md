@@ -4,6 +4,8 @@
 
 A nightly pipeline that turns recent trends and real user needs into small, tested, ready-to-use tools.
 
+在线使用 / Try them online: https://linham821.github.io/nightly-tool-forge/ （全部在浏览器本地运行，不上传）
+
 ## 它如何工作
 
 1. 搜索 GitHub Trending、Hacker News、Reddit、V2EX、少数派等公开来源，寻找最近真实出现的需求。
