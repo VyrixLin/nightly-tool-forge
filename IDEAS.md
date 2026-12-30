@@ -13,9 +13,18 @@
 | md-export-check：批量文档转 Markdown 后的清单/空文本检查 | 3 | 2 | 1 | 6 | queued | [BatchOfficeFormatConverter](https://github.com/EatWorld/BatchOfficeFormatConverter) 近期更新本地 Markdown 批量导出；MinerU 文档转 Markdown 在 GitHub Trending |
 | csv-dedupe：CSV 按列去重+冲突报告 | 1 | 3 | 3 | 7 | queued | 通用批量处理需求，待补最近 30 天具体来源再排期 |
 | har-sanitize：HAR 抓包本地脱敏 CLI | 3 | 3 | 2 | 8 | done | 2026-12-27 夜间跑批已发布，见 LOG.md |
-| exif-strip：照片 EXIF/GPS 无损批量清理 CLI（JPEG/PNG，不重编码） | 3 | 2 | 2 | 7 | queued | V2EX MetaTool（2026-12-23）与多个零上传 EXIF 清理工具在 12 月下旬密集上线；CLI 批量版仍少 |
-| env-check：.env 与 .env.example 键名对比+模板密钥扫描（只报键名） | 3 | 3 | 2 | 8 | queued | Show HN「100% client-side .env diff…」（2026-12-16）、envdiff/envscope 均在 12 月下旬发布；需找差异点避免重复造轮子 |
-| jsonl-doctor：JSONL 坏行定位+字段/类型统计 CLI | 2 | 3 | 3 | 8 | queued | V2EX Neon DevTools（2026-12-21）的 JSONL & AI Eval Studio 显示日志排查需求；纯本地零依赖可做 |
+| exif-strip：照片 EXIF/GPS 无损批量清理 CLI（JPEG/PNG，不重编码） | 3 | 2 | 2 | 7 | done | 2026-12-29 已发布，见 LOG.md；同时推进 photo-privacy-kit 步骤 1–2 |
+| env-check：.env 与 .env.example 键名对比+模板密钥扫描（只报键名） | 3 | 3 | 2 | 8 | shelved | 2026-12-28 复查：envdiff（12-05/12-22 两版）、dotenv-drift、dotenv-audit 等同类 CLI 已密集发布，暂缓避免重复造轮子 |
+| jsonl-doctor：JSONL 坏行定位+字段/类型统计 CLI | 2 | 3 | 3 | 8 | queued | V2EX Neon DevTools（2026-12-21）；2026-12-28 复查 blood-jsonl（12-25）已做字段统计+坏行定位，需差异点（如 gzip 输入/日志字段）再排期 |
+
+| mcp-doctor：MCP 配置静默失败检查 CLI（JSON/TOML 双言，只报键名） | 3 | 3 | 2 | 8 | done | 2026-12-28 已发布，见 LOG.md |
+| mcp-config-convert：同一 MCP 服务器定义在 Claude/Cursor JSON 与 Codex TOML 间互转（密钥值只转 env 引用） | 3 | 3 | 2 | 8 | queued | 与 mcp-doctor 同源需求（2026-12-22 Seech 跨客户端配置不一致、12-25 promptscript 写错 Codex 配置位置）；转换时绝不复制写死密钥 |
+| gz-log-peek：轮转 gzip 日志本地 grep+计数/分位统计小 CLI | 2 | 3 | 2 | 7 | queued | Show HN「Parallel grep, cat and stats for rotated gzip and plain logs」（2026-12-26）；只做零依赖单文件版，不拼并行性能 |
+| gguf-fit：读本地 GGUF 文件头估算权重+KV cache 内存、判断能否装进给定显存/统一内存的离线 CLI | 3 | 2 | 2 | 7 | shelved | 2026-12-30 复查：同名 gguf-fit 已于 12-01 发布（PyPI/GitHub，GGUF 头解析+KV cache+运行时 doctor），完全同题，暂缓避免重复造轮子；原来源： Show HN FitCheck（2026-12-27）、Quantized.uk（2026-12-08）、Can-I-Run-This-LLM（2026-12-26）密集出现；差异点是只读本地文件头、零联网、给脚本用的退出码 |
+| heic-meta-check：HEIC 照片元数据只读检查（先报有没有 GPS/EXIF，不假装能无损清理） | 2 | 2 | 1 | 5 | queued | V2EX「Made by Ding 工具箱」报道（2026-12-28）显示 HEIC 打不开与 EXIF 读取是真实日常需求；ISOBMFF box 解析需先验证可行性 |
+| export-peek：数据导出 ZIP 本地清单+敏感文件名分类+压缩包安全标记 CLI（不解压不读内容） | 3 | 3 | 2 | 8 | done | 2026-12-30 已发布，见 LOG.md |
+| takeout-photo-meta：Google Photos 导出 sidecar JSON 与照片配对，本地报告含 GPS 的张数与孤儿元数据（不读像素） | 2 | 3 | 2 | 7 | queued | Takeout 浏览器（2026-12-20）指出 Photos 元数据与图片分离、含 GPS；与 exif-strip 互补，先配对报告再决定清理 |
+| agent-transcript-audit：agent 会话 JSONL 本地审计，只报密钥类别计数与最大 tool 输出占比，绝不打印值 | 3 | 3 | 2 | 8 | queued | Show HN 离线密钥扫描（2026-12-23）与 claude-transcript-clean（12-28 前后）显示会话记录含密钥且体积膨胀；差异点是只审计不改文件、计数-only 报告可贴工单 |
 
 ## 大项目
 
@@ -25,6 +34,9 @@
 | local-file-forge：本地优先文件转换工作台 | 3 | 1 | 0 | 4 | big | 先做 3 种纯文本格式互转（CSV/JSON/Markdown 表格）+ 批量清单，零依赖 |
 | local-pdf-kit：浏览器本地 PDF 小工具集 | 3 | 2 | 1 | 6 | big | 单文件网页先做 PDF 页数/元数据查看与图片转 PDF，不上传 |
 | photo-privacy-kit：本地照片隐私清理套件（EXIF/GPS 查看+无损清理+批量报告） | 3 | 2 | 1 | 6 | big | CLI 先做 JPEG/PNG 元数据查看与无损清理，批量输出清理报告，像素字节不变 |
+| agent-context-pack：本地任务上下文包（收集文件/命令输出→脱敏→单文件包，跨 AI 工具复用） | 3 | 2 | 1 | 6 | big | CLI 先做目录/文件打包为 Markdown 上下文包并复用 paste-redact 脱敏，零上传 |
+| data-export-kit：本地数据导出包处理套件（清单→敏感文件剔除重打包→聊天导出转 Markdown→totals-only 年度统计） | 3 | 2 | 1 | 6 | big | CLI 先做 export-peek 清单与按分类剔除重打包（新 ZIP+校验清单，原包不动） |
+| local-llm-fit-kit：本地模型适配套件（GGUF 头解析+KV cache 估算+硬件内存录入，离线判断装不装得下） | 3 | 2 | 1 | 6 | shelved | 2026-12-30 复查同 gguf-fit：已有成熟同类覆盖 MVP，暂缓；原 MVP： CLI 先做 GGUF 元数据读取与权重/KV 估算，对照手工录入的显存给出 fit/不 fit 与余量 |
 
 ### safe-paste（难度：中）
 
@@ -48,9 +60,27 @@
 
 - 目标：发照片到二手平台/论坛/客户前，本地批量清掉 GPS、机身序列号、内嵌缩图与 AI 工作流文本块，且不重编码、不丢 ICC。
 - 最小可验收版本：CLI 清理 JPEG（去 APP1/APP13/COM，保留 APP2 ICC）与 PNG（去 eXIf/tEXt/zTXt/iTXt/tIME），清理前后像素段字节一致并输出报告。
-- 步骤：1) JPEG/PNG 段解析与只读查看 2) 无损清理+字节级验证测试 3) 批量目录模式与报告 4) 单文件网页版 5) WebP 支持评估。
+- 步骤：1) ✅ JPEG/PNG 段解析与只读查看（exif-strip --check，2026-12-29） 2) ✅ 无损清理+字节级验证测试（exif-strip，25 项测试） 3) ✅ 批量目录模式与报告（递归+JSON 报告，同上） 4) 单文件网页版 5) WebP/HEIC 支持评估。
 
 ## 已排除
 
 - 需要登录、付费 API key 或上传用户数据才能运行的方案，默认排除。
 - 涉及绕过付费墙、DRM、反爬或伪造内容的方案，永久排除。
+
+### agent-context-pack（难度：中）
+
+- 目标：把一个任务相关的文件、报错与笔记在本地打包成一份可粘贴/可分享的上下文包，跨 Claude Code、Codex、网页 AI 复用，且默认先脱敏。
+- 最小可验收版本：CLI 输入文件/目录清单，输出单份 Markdown 上下文包（文件树+内容+大小上限截断说明），密钥与个人信息经 paste-redact 规则脱敏，测试向量覆盖。
+- 步骤：1) 打包格式与截断/忽略规则（.gitignore 风格） 2) 复用脱敏规则并抽共享测试向量 3) token 粗估与超限提示 4) 单文件网页版预览/复制 5) 导入端说明（各 AI 工具粘贴方式与限制）。
+
+### local-llm-fit-kit（难度：中）
+
+- 目标：下载几十 GB 模型之前，离线判断它在自己的显存/统一内存里装不装得下、上下文能开多长，不依赖网页计算器的模型库是否收录。
+- 最小可验收版本：CLI 读取本地 GGUF 文件头（架构、层数、KV 头数等元数据）或手工参数，输出权重+KV cache+余量估算与 fit 判断，公式与假设写明，测试向量覆盖 GQA 与统一内存两种情形。
+- 步骤：1) GGUF 头解析与元数据提取 2) KV cache 估算公式与量化档位表 3) 硬件内存录入与余量判断 4) 与公开实测数据对照校准说明 5) 单文件网页版。
+
+### data-export-kit（难度：中）
+
+- 目标：年末各平台数据导出包（ChatGPT/Reddit/Takeout/Twitch 等）全程本地处理：先看清装了什么，再安全地剔除敏感文件重打包、把聊天导出转成可读 Markdown、生成不含标题与人名的 totals-only 年度统计，全程不上传、不登录。
+- 最小可验收版本：export-peek 清单 + 按敏感分类剔除并重打包为新 ZIP（附剔除清单与条目数/大小校验，原包字节不变），测试向量覆盖私信/IP 日志/照片三类。
+- 步骤：1) ✅ 清单与敏感分类（export-peek，2026-12-30） 2) 按分类剔除重打包+校验报告 3) ChatGPT/Claude conversations.json（含分卷）转 Markdown 4) totals-only 年度统计（按月/角色计数，不输出标题） 5) 单文件网页版清单预览。

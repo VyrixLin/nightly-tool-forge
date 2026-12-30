@@ -18,6 +18,9 @@ A nightly pipeline that turns recent trends and real user needs into small, test
 | --- | --- | --- | --- |
 | [paste-redact](tools/paste-redact/) | 把日志/报错发给 AI 前本地脱敏（密钥、邮箱、内地/香港手机号、身份证、银行卡），占位符可还原 | `cat app.log \| python3 tools/paste-redact/tool.py --map map.json > clean.log` | 2026-12-27 |
 | [har-sanitize](tools/har-sanitize/) | 把 HAR 抓包发给客服/AI 前本地脱敏（Cookie、Authorization、URL/body 里的 token 与密码），保留排查结构 | `python3 tools/har-sanitize/tool.py capture.har -o clean.har` | 2026-12-27 |
+| [mcp-doctor](tools/mcp-doctor/) | 检查 MCP 配置静默失败错误（Claude/Cursor 的 `mcpServers` JSON 与 Codex 的 `[mcp_servers]` TOML 写混、缺 command/url、写死密钥），只报键名不打印值 | `python3 tools/mcp-doctor/tool.py .` | 2026-12-28 |
+| [exif-strip](tools/exif-strip/) | 照片发出去前本地批量清 EXIF/GPS/XMP/IPTC 与 PNG 文本块，不重编码像素，保留 ICC，方向标记异常会警告 | `python3 tools/exif-strip/tool.py photos/` | 2026-12-29 |
+| [export-peek](tools/export-peek/) | 数据导出 ZIP 先本地看清装了什么：只读中央目录清单+敏感文件名分类（私信/IP 日志/位置/令牌）+压缩包安全标记，不解压不读内容 | `python3 tools/export-peek/tool.py --check export.zip` | 2026-12-30 |
 
 ## 目录
 
