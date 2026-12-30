@@ -204,6 +204,18 @@ function parseTomlValue(s){
  s=s.trim();
  if(s.startsWith('"')&&s.endsWith('"')){try{return JSON.parse(s);}catch(e){return s.slice(1,-1);}}
  if(s.startsWith("'")&&s.endsWith("'"))return s.slice(1,-1);
+ if(s.startsWith('{')&&s.endsWith('}')){const inner=s.slice(1,-1).trim();const obj={};if(!inner)return obj;
+  const parts=[];let cur='',q=null,depth=0;
+  for(const ch of inner){if(q){cur+=ch;if(ch===q)q=null;}
+   else if(ch==='"'||ch==="'"){q=ch;cur+=ch;}
+   else if(ch==='{'||ch==='['){depth++;cur+=ch;}
+   else if(ch==='}'||ch===']'){depth--;cur+=ch;}
+   else if(ch===','&&depth===0){parts.push(cur);cur='';}
+   else cur+=ch;}
+  if(cur.trim())parts.push(cur);
+  for(const part of parts){const i=part.indexOf('=');if(i<0)continue;
+   obj[part.slice(0,i).trim().replace(/^["']|["']$/g,'')]=parseTomlValue(part.slice(i+1));}
+  return obj;}
  if(s.startsWith('[')&&s.endsWith(']')){const inner=s.slice(1,-1).trim();if(!inner)return[];
   const parts=[];let cur='',q=null;for(const ch of inner){if(q){cur+=ch;if(ch===q)q=null;}else if(ch==='"'||ch==="'"){q=ch;cur+=ch;}else if(ch===','){parts.push(cur);cur='';}else cur+=ch;}
   if(cur.trim())parts.push(cur);return parts.map(parseTomlValue);}
