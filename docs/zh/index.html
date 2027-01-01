@@ -499,7 +499,56 @@ function skillDrift(text){
    if(firstDiff)break;}}
  copies.forEach(c=>delete c.body);
  return {copies:copies,drifted:hashes.size>1,nameMismatch:names.size>1,firstDiff:firstDiff};}
-if(typeof module!=='undefined'&&module.exports){module.exports={pasteRedact:pasteRedact,pasteRestore:pasteRestore,harSanitize:harSanitize,mcpCheck:mcpCheck,exifStrip:exifStrip,zipPeek:zipPeek,transcriptAudit:transcriptAudit,skillDrift:skillDrift,humanBytes:humanBytes};}
+/* ---------- pdf-peek ---------- */
+function pdfPeek(data){
+ let text='';const CH=8192;
+ for(let i=0;i<data.length;i+=CH)text+=String.fromCharCode.apply(null,Array.from(data.subarray(i,i+CH)));
+ const head=text.slice(0,1024),hm=/%PDF-(\d+\.\d+)/.exec(head);
+ if(!hm)throw new Error('not a PDF file (missing %PDF- header)');
+ const count=function(re){const m=text.match(re);return m?m.length:0;};
+ const pageObjects=count(/\/Type\s*\/Page(?![a-zA-Z])/g);
+ let pageCount=null;
+ const cm=text.match(/\/Count\s+(\d+)/g);
+ if(cm)pageCount=Math.max.apply(null,cm.map(s=>parseInt(s.replace(/\D+/g,''),10)));
+ if(pageCount===null&&pageObjects)pageCount=pageObjects;
+ const eof=count(/%%EOF/g);
+ const FIELDS=['Title','Author','Subject','Keywords','Creator','Producer','CreationDate','ModDate','Trapped'];
+ const info={};
+ FIELDS.forEach(function(f){
+  const re=new RegExp('/'+f+'\\s*\\((?:\\\\.|[^()\\\\])*\\)','g');let m,best=null;
+  while((m=re.exec(text))!==null){const inner=m[0].slice(m[0].indexOf('(')+1,-1).replace(/\\(.)/g,'$1');
+   if(best===null||inner.length>best)best=inner.length;}
+  const hre=new RegExp('/'+f+'\\s*<([0-9A-Fa-f\\s]+)>','g');
+  while((m=hre.exec(text))!==null){const len=Math.floor(m[1].replace(/\s+/g,'').length/2);
+   if(best===null||len>best)best=len;}
+  if(best!==null)info[f]={nonempty:best>0,length:best};});
+ const MARKERS={
+  xmp_metadata:[/\/Type\s*\/Metadata\b|\/Subtype\s*\/XML\b/g,true],
+  embedded_files:[/\/EmbeddedFiles\b|\/Type\s*\/Filespec\b|\/EF\s*<</g,true],
+  javascript:[/\/JavaScript\b|\/S\s*\/JavaScript\b|\/JS\s*[\(<]/g,true],
+  open_action:[/\/OpenAction\b/g,true],
+  additional_actions:[/\/AA\s*<</g,true],
+  launch_action:[/\/S\s*\/Launch\b/g,true],
+  acroform:[/\/AcroForm\b/g,false],
+  xfa:[/\/XFA\b/g,true],
+  annotations:[/\/Type\s*\/Annot\b|\/Annots\s*\[/g,false],
+  uri_links:[/\/S\s*\/URI\b|\/URI\s*\(/g,false],
+  signature:[/\/Type\s*\/Sig\b|\/ByteRange\s*\[/g,false],
+  encryption:[/\/Encrypt\b/g,false],
+  object_streams:[/\/Type\s*\/ObjStm\b/g,false],
+  xref_stream:[/\/Type\s*\/XRef\b/g,false],
+  linearized:[/\/Linearized\b/g,false],
+  rich_media:[/\/RichMedia\b|\/Type\s*\/Movie\b|\/Type\s*\/Sound\b/g,true],
+  private_app_data:[/\/PieceInfo\b/g,true]};
+ const markers={},findings=[];
+ Object.keys(MARKERS).forEach(function(k){const n=count(MARKERS[k][0]);
+  if(n){markers[k]=n;if(MARKERS[k][1])findings.push(k);}});
+ ['Title','Author','Subject','Keywords'].forEach(function(f){
+  if(info[f]&&info[f].nonempty)findings.push('info:'+f);});
+ if(eof>1)findings.push('incremental');
+ return {version:hm[1],bytes:data.length,pages:pageCount,pageObjects:pageObjects,
+  eof:eof,info:info,markers:markers,findings:findings};}
+if(typeof module!=='undefined'&&module.exports){module.exports={pasteRedact:pasteRedact,pasteRestore:pasteRestore,harSanitize:harSanitize,mcpCheck:mcpCheck,exifStrip:exifStrip,zipPeek:zipPeek,transcriptAudit:transcriptAudit,skillDrift:skillDrift,pdfPeek:pdfPeek,humanBytes:humanBytes};}
 </script>
 <script>
 (function(){
@@ -512,7 +561,8 @@ var tools=[
 {id:'exif-strip',name:'exif-strip',desc:'清掉照片的 EXIF/GPS/XMP/IPTC 和 PNG 文本块，不重新编码像素，保留 ICC 色彩配置。'},
 {id:'export-peek',name:'export-peek',desc:'分享或解压数据导出 ZIP 之前，先看看里面有什么。只读中央目录——文件名、大小、日期——不读内容。'},
 {id:'transcript-audit',name:'transcript-audit',desc:'分享 AI agent 会话记录（JSONL）之前先本地审计：疑似密钥与个人信息计数及行号、工具输出占比、最大的行。绝不显示任何值。'},
-{id:'skill-drift-check',name:'skill-drift-check',desc:'检查同一份 agent skill（SKILL.md）在 .agents、.claude、.codex、.cursor 等目录里的副本有没有漂移。只读检查，不显示内容。'}];
+{id:'skill-drift-check',name:'skill-drift-check',desc:'检查同一份 agent skill（SKILL.md）在 .agents、.claude、.codex、.cursor 等目录里的副本有没有漂移。只读检查，不显示内容。'},
+{id:'pdf-peek',name:'pdf-peek',desc:'分享 PDF 之前先看清它还带着什么：文档信息字段、XMP、嵌入文件、JavaScript、签名、增量更新。绝不显示字段值。'}];
 var main=document.getElementById('main'),tabs=document.getElementById('tabs');
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function btn(label,fn,ghost){var b=el('button','act'+(ghost?' ghost':''),label);b.type='button';b.addEventListener('click',fn);return b;}
@@ -727,6 +777,43 @@ tools.forEach(function(t,i){
  row.appendChild(btn('检查漂移',function(){run(ta.value);}));
  s.appendChild(row);s.appendChild(status);s.appendChild(out);
  s.appendChild(el('p','desc','每份 SKILL.md 副本粘贴在一行 === 标签 === 下面。示例是虚构的，内容不会离开这个页面。'));
+})();
+/* pdf-peek */
+(function(){var s=sections['pdf-peek'];
+ var status=el('p','status'),out=el('div','out');out.style.display='none';
+ var LABELS={xmp_metadata:'XMP 元数据流',embedded_files:'嵌入文件',
+  javascript:'JavaScript 动作',open_action:'打开时自动执行的动作（OpenAction）',
+  additional_actions:'附加动作（/AA）',launch_action:'启动外部程序的动作（Launch）',
+  xfa:'XFA 表单数据',rich_media:'嵌入媒体',private_app_data:'应用私有数据（/PieceInfo）'};
+ function handle(f){f.arrayBuffer().then(function(buf){
+   try{var r=pdfPeek(new Uint8Array(buf));
+    out.style.display='block';out.textContent='';
+    out.appendChild(el('div',null,f.name+'：PDF '+r.version+'，'+r.bytes+' 字节，约 '+(r.pages===null?'?':r.pages)+' 页（可见 page 对象 '+r.pageObjects+' 个），%%EOF x'+r.eof));
+    var fields=Object.keys(r.info);
+    out.appendChild(el('div',null,fields.length?'文档信息字段（不显示值）：':'文档信息字段：未找到（可能在压缩对象流里）'));
+    fields.forEach(function(k){out.appendChild(el('div',null,'  /'+k+'：'+(r.info[k].nonempty?'已设置':'为空')+'，长度 '+r.info[k].length));});
+    var mk=Object.keys(r.markers);
+    if(mk.length)out.appendChild(el('div',null,'标记：'+mk.sort().map(function(k){return k+' x'+r.markers[k];}).join('，')));
+    if(r.findings.length){out.appendChild(el('div',null,'分享前请检查：'));
+     r.findings.forEach(function(x){
+      var msg=x.indexOf('info:')===0?('文档信息字段 /'+x.slice(5)+' 已设置（不显示值）')
+       :x==='incremental'?(r.eof+' 次增量更新；旧版本里可能还留着已删除的内容')
+       :(LABELS[x]||x);
+      out.appendChild(el('div','warn','  ! '+msg));});}
+    else out.appendChild(el('div','ok','分享前检查：没有需要复核的项'));
+    status.textContent='只读检查，绝不显示字段值。命令行版还有 --check 退出码和批量扫描。';
+   }catch(e){status.textContent='错误：'+e.message;status.className='status err';}});}
+ s.appendChild(dropZone('把 PDF 拖到这里，或',handle));
+ var row=el('div','row');
+ row.appendChild(btn('试一个虚构 PDF 示例',function(){
+  var demo='%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'+
+   '2 0 obj\n<< /Type /Pages /Count 1 /Kids [3 0 R] >>\nendobj\n'+
+   '3 0 obj\n<< /Type /Page /Parent 2 0 R >>\nendobj\n'+
+   '4 0 obj\n<< /Title (Fictional Draft) /Author (Demo Person) /Creator (Demo App) >>\nendobj\n'+
+   'trailer << /Root 1 0 R >>\n%%EOF\n%%EOF\n';
+  handle(new File([demo],'demo.pdf',{type:'application/pdf'}));},true));
+ s.appendChild(row);s.appendChild(status);s.appendChild(out);
+ s.appendChild(el('p','desc','示例是虚构的。你的 PDF 不会离开这个页面。'));
 })();
 })();
 </script>

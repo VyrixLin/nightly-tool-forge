@@ -2,6 +2,24 @@
 
 每晚一条记录：日期 · 选题理由与来源 · 产出 · 测试结果 · 宣发情况。倒序排列，最新在最上面。
 
+## 2027-01-02（夜间跑批）
+
+- **选题**：`pdf-peek`——PDF 发给别人、上传到平台或贴进工单之前，先本地看清它还带着什么：文档信息字段（标题/作者/主题/关键词/创建软件/日期，只报字段名、是否已设置与长度，默认绝不打印值）、XMP 元数据、嵌入文件、JavaScript/OpenAction/Launch 动作、表单与 XFA、批注、链接、数字签名、加密、私有应用数据，以及增量更新次数（`%%EOF` 多次意味着旧版本内容可能还在文件里）；页数估算、压缩对象流盲区明示；`--check` 有需复核项退出码 1，`--json` 给脚本，`--show-values` 才显示值；支持多文件、目录递归与 stdin，只读不改文件。
+- **选题理由与评分**：需求证据 3 / 可交付性 3 / 工作量 2，总分 8。元旦当天 V2EX 本地离线 PDF 工具箱 KiwiDoc 引发围观，核心痛点正是「为了遮身份证号得先把合同原件上传」与元数据清除后复查；GitHub Trending 同日 MinerU 等文档转 Markdown 居前，PDF 本地处理热度明确。候选对比：mcp-config-convert（12 月已有多个覆盖 6–7 个客户端的网页转换器，继续排队）、plugin-manifest-check（NVIDIA SkillEvaluator 已覆盖 skill/plugin 校验且 01-01 仍在推送，差异薄，继续排队）。与已有网页清理工具差异：零依赖 CLI + 批量/退出码/JSON，且报告默认不含任何字段值、可直接贴工单。
+- **来源**：
+  - [合同先上傳才能遮身分證號？有人乾脆用 Rust 寫了一套不連網的 PDF 工具箱](https://phuamedia.com/blog/rust-pdf/)（2027-01-01：V2EX KiwiDoc，本地离线 PDF、元数据清除+复查、假脱敏问题）
+  - [GitHub Trending Report — January 1, 2027](https://reporadar.spreix.com/reports/daily/2027-01-01)（2027-01-01 趋势：skills/plugins 与文档处理居前；SkillEvaluator 在榜）
+  - [Remove Metadata from PDF, Word, Excel & Photos (No Upload)](https://filelocator.net/tools/metadata-remover/)（2026-11-11 更新：PDF 带作者/标题/XMP/编辑历史/旧版本，office-peek 想法来源）
+  - [Remove PDF metadata](https://robindocs.pages.dev/remove-pdf-metadata/)（2026-12-07 更新：本地清信息字段/XMP/嵌入附件/JavaScript，签名失效提醒）
+  - [MCP Config Converter (JSON & TOML)](https://www.toolkitgen.com/tool/mcp_config_converter)（2026-12-25 更新，mcp-config-convert 差异点复查）
+- **产出**：`tools/pdf-peek/`（tool.py / test.py / README.md）；同步英文站 `docs/index.html` 与中文站 `docs/zh/index.html` 在线版（拖入 PDF 浏览器本地检查，中文版界面全简体中文）；更新 README 索引；IDEAS.md 新增 pdf-peek（done）、office-peek、pdf-scrub-check 两个候补。
+- **大项目进度**：今晚推进 local-pdf-kit 步骤 1–2（结构解析可行性 + 元数据查看即 pdf-peek，`projects/local-pdf-kit/README.md` 建立；因 PDF 本地处理需求当天爆发，轮换顺序上先于 photo-privacy-kit 步骤 4，photo-privacy-kit 下一晚补）。其余不变：data-export-kit 步骤 1–2、agent-context-pack 步骤 1、photo-privacy-kit 步骤 1–3、safe-paste 已完成、local-file-forge 待开工。
+- **测试结果**：`python3 scripts/check_tool.py tools/pdf-peek` 输出 PASS；test.py 34 项断言全过（含字段存在/长度、值默认绝不打印、--show-values、XMP/嵌入/JS/签名/加密/私有数据标记、增量更新、hex UTF-16 与转义括号、目录递归、stdin、--check 退出码、坏输入退出码 2）；中英文站 JS 逻辑用 node 验证同一样例结果一致，两站脚本语法检查通过。
+- **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下（个人日记式，主帖不放链接、不重复宣传图内容，链接单独作第一条回复）；宣传图 `promo/2027-01-02-pdf-peek.png`（本地文件，未入仓）。不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制）；其他海外社区未核对自我推广规则前不推荐。
+  > Almost sent a file tonight without thinking about what else was inside it. Spent the evening on that small worry instead. Quiet night, but a useful one.
+  > Try it here: https://vyrixlin.github.io/nightly-tool-forge/
+  > Code: https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/pdf-peek
+
 ## 2027-01-01（大项目收官 · safe-paste）
 
 - **产出**：Lin 今晚选定一个大项目做完，选了 safe-paste。完成剩余里程碑：单文件网页版 `projects/safe-paste/index.html`（零依赖、无外部请求、浏览器本地脱敏/还原、EN/中文切换，规则与 paste-redact CLI 一致；在线版同步到 `docs/safe-paste/`，https://vyrixlin.github.io/nightly-tool-forge/safe-paste/）；共享测试向量 `projects/safe-paste/test-vectors.json`（10 组假数据）；pre-commit 示例 `projects/safe-paste/pre-commit.example.yaml`（`--check` 拦截）；规则扩充评审流程写入项目 README。

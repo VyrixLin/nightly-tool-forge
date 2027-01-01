@@ -30,6 +30,9 @@
 | clipboard-privacy-check：剪贴板/粘贴内容进 AI 前的本地隐私自检清单（与 paste-redact 区别：只报告不改写、给风险分级） | 2 | 3 | 2 | 7 | queued | Product Hunt 2026-12-29 Clyr（local-first clipboard privacy）与 Show HN 2026-12-29 RedactLatch 显示剪贴板进 AI 前的隐私需求；需先确认与 paste-redact 的差异足够再排期 |
 | backup-secret-check：agent/应用备份包（tar.gz/zip）分享或恢复前本地检查有没有把密钥、会话、token 一起打包（只报文件名分类与计数） | 2 | 3 | 2 | 7 | queued | Show HN miuAgent（2026-12-29）主打备份排除 API key/MCP 密钥；与 export-peek 区别是专查备份包里的凭据类文件 |
 | plugin-manifest-check：agent 插件/skill 清单文件本地校验（必填字段、路径存在、名称格式、脚本声明） | 2 | 3 | 2 | 7 | queued | cursor/plugins 登顶 GitHub Trending（2026-12-31）显示插件规范正在成型；只做离线字段校验，不联网拉取 |
+| pdf-peek：PDF 分享前本地检查还带着什么（信息字段/XMP/嵌入文件/JS/签名/增量更新，只报字段名与长度不打印值） | 3 | 3 | 2 | 8 | done | 2027-01-02 已发布，见 LOG.md；同时推进 local-pdf-kit 步骤 1–2 |
+| office-peek：docx/xlsx/pptx 分享前本地检查（作者/批注/修订/隐藏工作表/嵌入对象，只报计数不打印值） | 2 | 3 | 2 | 7 | queued | FileLocator 元数据清理页（2026-11-11 更新，12 月仍在传播）显示 Office 文档同样带作者/批注/路径；ZIP+XML 零依赖可做，先只读报告 |
+| pdf-scrub-check：PDF 元数据清理后本地复检（清理前后字段/XMP/附件计数对比，签名失效警告） | 2 | 2 | 2 | 6 | queued | KiwiDoc（V2EX，2027-01-01 报道）主打元数据清除后自动复查；先做复检报告，清理本身需评估对象流处理再排期 |
 
 ## 大项目
 
@@ -61,7 +64,7 @@
 
 - 目标：浏览器本地处理 PDF 的最小子集，不依赖外网 CDN。
 - 最小可验收版本：查看页数/元数据、图片合成 PDF，文件不出浏览器。
-- 步骤：1) PDF 结构解析可行性验证 2) 元数据查看 3) 图片转 PDF 4) 合并（若零依赖可行） 5) 限制说明与测试样本。
+- 步骤：1) ✅ PDF 结构解析可行性验证（2027-01-02，标记扫描+对象流盲区明示） 2) ✅ 元数据查看（pdf-peek CLI+网页版，同上） 3) 图片转 PDF 4) 合并（若零依赖可行） 5) 限制说明与测试样本。
 
 ### photo-privacy-kit（难度：中）
 
