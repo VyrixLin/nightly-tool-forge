@@ -41,14 +41,14 @@ scripts/    质量门禁脚本
 
 ## 大项目计划
 
-想法池里的大项目会全部做完，分多天逐步推进，统一放进新仓库 `practical-tools`（实用工具）：
+想法池里的大项目会全部做完，分多天逐步推进，统一放在本仓库 [projects/](projects/) 文件夹下：
 
-- **data-export-kit**：数据导出包本地处理（清单、剔除敏感文件重打包、聊天导出转 Markdown、年度统计）
-- **agent-context-pack**：把任务文件与报错打包成一份脱敏的上下文包，跨 AI 工具复用
-- **photo-privacy-kit**：本地照片隐私清理套件（EXIF/GPS 查看、无损清理、批量报告）
-- **safe-paste**：本地安全分享套件（CLI、网页版、git 提交前检查共用一套脱敏规则）
-- **local-pdf-kit**：浏览器本地 PDF 小工具集（页数/元数据查看、图片转 PDF，不上传）
-- **local-file-forge**：本地优先文件转换工作台（CSV / JSON / Markdown 表格互转）
+- **[data-export-kit](projects/data-export-kit/)**：数据导出包本地处理（清单、剔除敏感文件重打包、聊天导出转 Markdown、年度统计）— 步骤 1–2 已完成
+- **[agent-context-pack](projects/agent-context-pack/)**：把任务文件与报错打包成一份脱敏的上下文包，跨 AI 工具复用 — 步骤 1 已完成
+- **photo-privacy-kit**：本地照片隐私清理套件（EXIF/GPS 查看、无损清理、批量报告）— 步骤 1–3 已由 exif-strip 完成
+- **[safe-paste](projects/safe-paste/)**：本地安全分享套件（CLI、网页版、git 提交前检查共用一套脱敏规则）— CLI 已完成
+- **local-pdf-kit**：浏览器本地 PDF 小工具集（页数/元数据查看、图片转 PDF，不上传）— 待开工
+- **local-file-forge**：本地优先文件转换工作台（CSV / JSON / Markdown 表格互转）— 待开工
 
 每天除当晚小工具外，再推进一个大项目里程碑，六个项目轮换进行。进度与评分见 [IDEAS.md](IDEAS.md)。
 
