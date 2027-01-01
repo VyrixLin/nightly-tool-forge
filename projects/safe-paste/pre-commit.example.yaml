@@ -1,0 +1,20 @@
+# Example: block commits that contain secrets or personal data.
+#
+# Copy this file to .pre-commit-config.yaml in your own repository,
+# adjust the path to paste-redact, then run:
+#   pip install pre-commit   (or: brew install pre-commit)
+#   pre-commit install
+#
+# The hook runs paste-redact --check on staged text files. It only
+# reports counts, never the values, and exits 1 when something
+# sensitive is found, which blocks the commit.
+repos:
+  - repo: local
+    hooks:
+      - id: paste-redact-check
+        name: paste-redact --check (secrets / PII)
+        entry: python3 tools/paste-redact/tool.py --check
+        language: system
+        types: [text]
+        # Add your own names/codenames here, e.g.:
+        # args: [--term, 客户甲, --term, Project Falcon]

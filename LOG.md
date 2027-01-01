@@ -2,6 +2,13 @@
 
 每晚一条记录：日期 · 选题理由与来源 · 产出 · 测试结果 · 宣发情况。倒序排列，最新在最上面。
 
+## 2027-01-01（大项目收官 · safe-paste）
+
+- **产出**：Lin 今晚选定一个大项目做完，选了 safe-paste。完成剩余里程碑：单文件网页版 `projects/safe-paste/index.html`（零依赖、无外部请求、浏览器本地脱敏/还原、EN/中文切换，规则与 paste-redact CLI 一致；在线版同步到 `docs/safe-paste/`，https://vyrixlin.github.io/nightly-tool-forge/safe-paste/）；共享测试向量 `projects/safe-paste/test-vectors.json`（10 组假数据）；pre-commit 示例 `projects/safe-paste/pre-commit.example.yaml`（`--check` 拦截）；规则扩充评审流程写入项目 README。
+- **测试结果**：10 组向量 CLI（Python）与网页版（Node 跑页面核心逻辑）输出、计数、还原往返全部一致；paste-redact 原有 test.py 全部通过；`--check` 对含邮箱文件退出码 1、干净文件退出码 0。
+- **大项目进度**：safe-paste 五步全部完成，第一个收官的大项目。其余不变：data-export-kit 步骤 1–2、agent-context-pack 步骤 1、photo-privacy-kit 步骤 1–3、local-pdf-kit 与 local-file-forge 待开工。
+- **宣发情况**：未发帖（待 Lin 批准）。
+
 ## 2027-01-01（夜间跑批）
 
 - **选题**：`skill-drift-check`——同一份 agent skill（`SKILL.md` 文件夹）在 `.agents/skills`、`.claude/skills`、`.codex/skills`、`.cursor/skills`、`.github/skills` 里的多份副本做只读漂移审计：SHA-256 哈希对比是否逐字节一致、哪个根目录缺失、断裂软链接、缺 `SKILL.md`、frontmatter 缺 `name`/`description`、`name` 与文件夹名不一致或格式不对、`description` 超长，并标记 skill 内带的脚本/可执行文件；只报路径、哈希前 12 位与问题清单，绝不打印内容、不改任何文件，`--check` 有问题退出码 1，`--json` 给脚本用。

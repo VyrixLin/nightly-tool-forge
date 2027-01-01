@@ -1,0 +1,97 @@
+{
+  "description": "Shared test vectors for safe-paste: CLI (tools/paste-redact) and web (projects/safe-paste/index.html) must produce identical output. All values are fake.",
+  "vectors": [
+    {
+      "name": "email-and-phone",
+      "input": "mail alice@example.com or 13800138000, hk +852 9123 4567, again alice@example.com",
+      "terms": [],
+      "expected": "mail [EMAIL_1] or [PHONE_1], hk [PHONE_2], again [EMAIL_1]",
+      "counts": {
+        "EMAIL": 2,
+        "PHONE": 2
+      }
+    },
+    {
+      "name": "api-keys",
+      "input": "key=sk-aaaaaaaaaaaaaaaaaaaaaaaa gh=ghp_bbbbbbbbbbbbbbbbbbbbbbbb",
+      "terms": [],
+      "expected": "key=[API_KEY_1] gh=[API_KEY_2]",
+      "counts": {
+        "API_KEY": 2
+      }
+    },
+    {
+      "name": "jwt-bearer",
+      "input": "Authorization: Bearer eyJaaaaaaaaaa.bbbbbbbbbb.cccccccccc",
+      "terms": [],
+      "expected": "Authorization: Bearer [JWT_1]",
+      "counts": {
+        "JWT": 1
+      }
+    },
+    {
+      "name": "ids-and-card",
+      "input": "card 4111 1111 1111 1111 id 110101199001011237 hkid A123456(3)",
+      "terms": [],
+      "expected": "card [CARD_1] id [CN_ID_1] hkid [HKID_1]",
+      "counts": {
+        "CARD": 1,
+        "CN_ID": 1,
+        "HKID": 1
+      }
+    },
+    {
+      "name": "url-cred-and-ip",
+      "input": "db postgres://admin:hunter2pass@db.internal:5432/app from 192.168.1.10",
+      "terms": [],
+      "expected": "db postgres://[URL_CRED_1]@db.internal:5432/app from [IP_1]",
+      "counts": {
+        "URL_CRED": 1,
+        "IP": 1
+      }
+    },
+    {
+      "name": "secret-assignment",
+      "input": "password=hunter2pass token: abcdefgh1234",
+      "terms": [],
+      "expected": "password=[SECRET_VALUE_1] token: [SECRET_VALUE_2]",
+      "counts": {
+        "SECRET_VALUE": 2
+      }
+    },
+    {
+      "name": "private-key",
+      "input": "-----BEGIN PRIVATE KEY-----\nFAKEFAKEFAKE\n-----END PRIVATE KEY-----",
+      "terms": [],
+      "expected": "[PRIVATE_KEY_1]",
+      "counts": {
+        "PRIVATE_KEY": 1
+      }
+    },
+    {
+      "name": "custom-term",
+      "input": "客户甲的订单，客户甲已付款",
+      "terms": [
+        "客户甲"
+      ],
+      "expected": "[TERM_1]的订单，[TERM_1]已付款",
+      "counts": {
+        "TERM": 2
+      }
+    },
+    {
+      "name": "clean-text",
+      "input": "hello world, order 1234567890123 stays",
+      "terms": [],
+      "expected": "hello world, order 1234567890123 stays",
+      "counts": {}
+    },
+    {
+      "name": "bad-checksums-stay",
+      "input": "id 110101199001011230 card 4111 1111 1111 1112",
+      "terms": [],
+      "expected": "id 110101199001011230 card 4111 1111 1111 1112",
+      "counts": {}
+    }
+  ]
+}
