@@ -24,7 +24,12 @@
 | heic-meta-check：HEIC 照片元数据只读检查（先报有没有 GPS/EXIF，不假装能无损清理） | 2 | 2 | 1 | 5 | queued | V2EX「Made by Ding 工具箱」报道（2026-12-28）显示 HEIC 打不开与 EXIF 读取是真实日常需求；ISOBMFF box 解析需先验证可行性 |
 | export-peek：数据导出 ZIP 本地清单+敏感文件名分类+压缩包安全标记 CLI（不解压不读内容） | 3 | 3 | 2 | 8 | done | 2026-12-30 已发布，见 LOG.md |
 | takeout-photo-meta：Google Photos 导出 sidecar JSON 与照片配对，本地报告含 GPS 的张数与孤儿元数据（不读像素） | 2 | 3 | 2 | 7 | queued | Takeout 浏览器（2026-12-20）指出 Photos 元数据与图片分离、含 GPS；与 exif-strip 互补，先配对报告再决定清理 |
-| agent-transcript-audit：agent 会话 JSONL 本地审计，只报密钥类别计数与最大 tool 输出占比，绝不打印值 | 3 | 3 | 2 | 8 | queued | Show HN 离线密钥扫描（2026-12-23）与 claude-transcript-clean（12-28 前后）显示会话记录含密钥且体积膨胀；差异点是只审计不改文件、计数-only 报告可贴工单 |
+| transcript-audit：agent 会话 JSONL 本地审计，只报密钥类别计数与最大 tool 输出占比，绝不打印值 | 3 | 3 | 2 | 8 | done | Show HN 离线密钥扫描（2026-12-23）与 claude-transcript-clean（12-28 前后）显示会话记录含密钥且体积膨胀；差异点是只审计不改文件、计数-only 报告可贴工单；2026-12-31 已发布，见 LOG.md |
+
+| skill-drift-check：同一 skill/指令文件在多个 AI CLI 目录（.claude/.codex/.cursor 等）间的缺失与内容漂移本地检查（只报路径与哈希前几位，不打印内容） | 3 | 3 | 2 | 8 | done | 2027-01-01 已发布，见 LOG.md；差异点是只读审计不改文件、标记 skill 内脚本 |
+| clipboard-privacy-check：剪贴板/粘贴内容进 AI 前的本地隐私自检清单（与 paste-redact 区别：只报告不改写、给风险分级） | 2 | 3 | 2 | 7 | queued | Product Hunt 2026-12-29 Clyr（local-first clipboard privacy）与 Show HN 2026-12-29 RedactLatch 显示剪贴板进 AI 前的隐私需求；需先确认与 paste-redact 的差异足够再排期 |
+| backup-secret-check：agent/应用备份包（tar.gz/zip）分享或恢复前本地检查有没有把密钥、会话、token 一起打包（只报文件名分类与计数） | 2 | 3 | 2 | 7 | queued | Show HN miuAgent（2026-12-29）主打备份排除 API key/MCP 密钥；与 export-peek 区别是专查备份包里的凭据类文件 |
+| plugin-manifest-check：agent 插件/skill 清单文件本地校验（必填字段、路径存在、名称格式、脚本声明） | 2 | 3 | 2 | 7 | queued | cursor/plugins 登顶 GitHub Trending（2026-12-31）显示插件规范正在成型；只做离线字段校验，不联网拉取 |
 
 ## 大项目
 
@@ -37,6 +42,8 @@
 | agent-context-pack：本地任务上下文包（收集文件/命令输出→脱敏→单文件包，跨 AI 工具复用） | 3 | 2 | 1 | 6 | big | CLI 先做目录/文件打包为 Markdown 上下文包并复用 paste-redact 脱敏，零上传 |
 | data-export-kit：本地数据导出包处理套件（清单→敏感文件剔除重打包→聊天导出转 Markdown→totals-only 年度统计） | 3 | 2 | 1 | 6 | big | CLI 先做 export-peek 清单与按分类剔除重打包（新 ZIP+校验清单，原包不动） |
 | local-llm-fit-kit：本地模型适配套件（GGUF 头解析+KV cache 估算+硬件内存录入，离线判断装不装得下） | 3 | 2 | 1 | 6 | shelved | 2026-12-30 复查同 gguf-fit：已有成熟同类覆盖 MVP，暂缓；原 MVP： CLI 先做 GGUF 元数据读取与权重/KV 估算，对照手工录入的显存给出 fit/不 fit 与余量 |
+| local-agent-backup-kit：本地 agent 备份/恢复套件（会话与设置打包、密钥排除清单、恢复前校验，不上传） | 2 | 2 | 1 | 5 | big | MVP：CLI 打包指定 agent 目录并生成排除清单（密钥/会话文件只报计数），恢复前校验清单与哈希 |
+| local-agent-ledger：本地 agent 成本/产出台账（读各 CLI 会话与 git 记录，统计每项目花费与是否落到 PR，不上传） | 3 | 2 | 1 | 6 | big | LangChain 2026-12-29 编程 agent 成本账（约一半花费没落到 PR）与 2026-12-30 趋势扫描的 agent 工具热；MVP：CLI 读 transcript-audit 式 JSONL 统计 token/行数与 git 提交关联，totals-only 报告 |
 
 ### safe-paste（难度：中）
 
@@ -71,7 +78,7 @@
 
 - 目标：把一个任务相关的文件、报错与笔记在本地打包成一份可粘贴/可分享的上下文包，跨 Claude Code、Codex、网页 AI 复用，且默认先脱敏。
 - 最小可验收版本：CLI 输入文件/目录清单，输出单份 Markdown 上下文包（文件树+内容+大小上限截断说明），密钥与个人信息经 paste-redact 规则脱敏，测试向量覆盖。
-- 步骤：1) 打包格式与截断/忽略规则（.gitignore 风格） 2) 复用脱敏规则并抽共享测试向量 3) token 粗估与超限提示 4) 单文件网页版预览/复制 5) 导入端说明（各 AI 工具粘贴方式与限制）。
+- 步骤：1) ✅ 打包格式与截断/忽略规则（agent-context-pack/pack.py，2027-01-01 本地完成，11 项测试，待 practical-tools 建仓后推送） 2) 复用脱敏规则并抽共享测试向量 3) token 粗估与超限提示 4) 单文件网页版预览/复制 5) 导入端说明（各 AI 工具粘贴方式与限制）。
 
 ### local-llm-fit-kit（难度：中）
 
@@ -83,4 +90,17 @@
 
 - 目标：年末各平台数据导出包（ChatGPT/Reddit/Takeout/Twitch 等）全程本地处理：先看清装了什么，再安全地剔除敏感文件重打包、把聊天导出转成可读 Markdown、生成不含标题与人名的 totals-only 年度统计，全程不上传、不登录。
 - 最小可验收版本：export-peek 清单 + 按敏感分类剔除并重打包为新 ZIP（附剔除清单与条目数/大小校验，原包字节不变），测试向量覆盖私信/IP 日志/照片三类。
-- 步骤：1) ✅ 清单与敏感分类（export-peek，2026-12-30） 2) 按分类剔除重打包+校验报告 3) ChatGPT/Claude conversations.json（含分卷）转 Markdown 4) totals-only 年度统计（按月/角色计数，不输出标题） 5) 单文件网页版清单预览。
+- 步骤：1) ✅ 清单与敏感分类（export-peek，2026-12-30） 2) ✅ 按分类剔除重打包+校验报告（data-export-kit/repack.py，2026-12-31 本地完成，待 practical-tools 建仓后推送） 3) ChatGPT/Claude conversations.json（含分卷）转 Markdown 4) totals-only 年度统计（按月/角色计数，不输出标题） 5) 单文件网页版清单预览。
+
+### local-agent-ledger（难度：中）
+
+- 目标：回答「我的 coding agent 花费到底产出了什么」：本地汇总各 CLI 会话的规模/token 粗估与 git 提交/PR 的关联，不上传会话内容，报告 totals-only。
+- 最小可验收版本：CLI 扫一个项目的会话 JSONL 目录与 git log，输出按周的会话数、tool output 占比、提交数与关联率，不输出任何会话文本。
+- 步骤：1) 会话元数据提取（复用 transcript-audit 分类） 2) git log 关联规则 3) totals-only 周报生成 4) 多项目汇总 5) 单文件网页版预览。
+
+### local-agent-backup-kit（难度：中）
+
+- 目标：换机或重装前把 agent 会话、设置与 skills 在本地打包备份，明确排除密钥与登录凭据，恢复前先校验清单，全程不上传。
+- 最小可验收版本：CLI 打包指定目录生成备份包+排除清单（被排除的密钥/会话文件只报分类计数），校验命令核对清单与哈希一致。
+- 步骤：1) 备份清单与排除规则 2) 打包与哈希校验 3) 恢复前 dry-run 报告 4) 多 agent 目录预设 5) 单文件网页版清单预览。
+- 状态：2027-01-01 新增想法，待 Lin 决定做不做，未开工。

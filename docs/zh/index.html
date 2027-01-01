@@ -406,7 +406,100 @@ function zipPeek(data){
 function humanBytes(n){const units=['B','KiB','MiB','GiB','TiB'];let i=0;
  while(Math.abs(n)>=1024&&i<units.length-1){n/=1024;i++;}
  return (i===0?Math.round(n):n.toFixed(1))+' '+units[i];}
-if(typeof module!=='undefined'&&module.exports){module.exports={pasteRedact:pasteRedact,pasteRestore:pasteRestore,harSanitize:harSanitize,mcpCheck:mcpCheck,exifStrip:exifStrip,zipPeek:zipPeek,humanBytes:humanBytes};}
+/* ---------- transcript-audit ---------- */
+const TA_SECRETS=[
+['private_key',/-----BEGIN [A-Z ]*PRIVATE KEY-----/g,0],
+['jwt',/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,0],
+['api_key',/\b(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g,0],
+['bearer_token',/\bbearer\s+([A-Za-z0-9._~+/=-]{12,})/gi,1],
+['url_credentials',/:\/\/[^/\s:@\"']+:([^/\s:@\"']+)@/g,1],
+['secret_assignment',/\b(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)\s*[:=]\s*[\"']?([^\s,;\"']{4,})/gi,1]];
+const TA_PERSONAL=[
+['email',/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,0],
+['phone_cn_hk',/(?:\+?86[ -]?)?1[3-9]\d{9}\b|\+852[ -]?[569]\d{3}[ -]?\d{4}\b/g,0],
+['ipv4',/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g,0]];
+const TA_PLACEHOLDERS=new Set(['redacted','[redacted]','changeme','example','placeholder','your-password','your_password','xxx','xxxx','null','none','true','false','${password}','$password']);
+function taPlaceholder(v){const s=v.trim().replace(/^["']|["']$/g,'').toLowerCase();
+ return TA_PLACEHOLDERS.has(s)||s.startsWith('${')||s.startsWith('<')||/^[x*.]+$/.test(s);}
+function taCount(text,patterns){
+ const cand=[];
+ patterns.forEach(function(p,prio){const re=new RegExp(p[1].source,p[1].flags);let m;
+  while((m=re.exec(text))!==null){const value=m[p[2]];
+   if(value&&!taPlaceholder(value)){const start=m.index+m[0].indexOf(value);
+    cand.push({prio:prio,start:start,end:start+value.length,label:p[0]});}
+   if(m[0].length===0)re.lastIndex++;}});
+ cand.sort((a,b)=>a.prio-b.prio||a.start-b.start||(b.end-b.start)-(a.end-a.start));
+ const counts={},occ=[];
+ for(const c of cand){if(occ.some(o=>c.start<o[1]&&c.end>o[0]))continue;
+  occ.push([c.start,c.end]);counts[c.label]=(counts[c.label]||0)+1;}
+ return counts;}
+function taClassify(obj){
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))return 'other';
+ const kinds=new Set(),keys=new Set();
+ (function walk(o){if(Array.isArray(o)){o.forEach(walk);return;}
+  if(o&&typeof o==='object')for(const k of Object.keys(o)){keys.add(k);
+   if((k==='type'||k==='role')&&typeof o[k]==='string')kinds.add(o[k]);walk(o[k]);}})(obj);
+ const blob=Array.from(kinds).join(' ')+' '+Array.from(keys).join(' ');
+ if(['tool_result','toolResult','function_call_output','tool_output'].some(m=>blob.indexOf(m)>=0))return 'tool_output';
+ if(['tool_use','toolUse','function_call','tool_call'].some(m=>blob.indexOf(m)>=0))return 'tool_call';
+ for(const role of ['user','assistant','system','developer'])if(kinds.has(role))return role;
+ if(typeof obj.type==='string'&&obj.type)return obj.type.slice(0,40);
+ return 'other';}
+function transcriptAudit(text){
+ const lines=text.split(/\r?\n/);
+ const r={lines:lines.length,blank:0,parsed:0,bad:[],kinds:{},chars:{},
+  secrets:{},secretLines:{},personal:{},largest:[]};
+ const sized=[];
+ lines.forEach(function(line,i){const ln=i+1;
+  if(!line.trim()){r.blank++;return;}
+  let kind;try{const obj=JSON.parse(line);r.parsed++;kind=taClassify(obj);}
+  catch(e){r.bad.push(ln);kind='unparsed';}
+  r.kinds[kind]=(r.kinds[kind]||0)+1;
+  r.chars[kind]=(r.chars[kind]||0)+line.length;
+  sized.push({line:ln,bytes:new TextEncoder().encode(line).length,kind:kind});
+  const sc=taCount(line,TA_SECRETS);
+  Object.keys(sc).forEach(function(k){r.secrets[k]=(r.secrets[k]||0)+sc[k];
+   (r.secretLines[k]=r.secretLines[k]||[]).push(ln);});
+  const pc=taCount(line,TA_PERSONAL);
+  Object.keys(pc).forEach(function(k){r.personal[k]=(r.personal[k]||0)+pc[k];});});
+ sized.sort((a,b)=>b.bytes-a.bytes);
+ r.largest=sized.slice(0,5);
+ const total=Object.values(r.chars).reduce((a,b)=>a+b,0);
+ r.toolShare=total?((r.chars.tool_output||0)/total):0;
+ return r;}
+/* ---------- skill-drift-check ---------- */
+function sdHash(text){let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+ return ('0000000'+h.toString(16)).slice(-8);}
+function sdFrontmatter(text){const out={};if(!text.startsWith('---'))return out;
+ const end=text.indexOf('\n---',3);if(end<0)return out;
+ text.slice(3,end).split(/\r?\n/).forEach(function(line){
+  const m=/^([A-Za-z_-]+)\s*:\s*(.*)$/.exec(line.trim());
+  if(m)out[m[1].toLowerCase()]=m[2].trim().replace(/^["']|["']$/g,'');});
+ return out;}
+function skillDrift(text){
+ const parts=text.split(/^===\s*(.+?)\s*===\s*$/m);
+ const copies=[];
+ for(let i=1;i+1<parts.length;i+=2){
+  const label=parts[i].trim(),body=parts[i+1].replace(/^\r?\n/,'').replace(/\s+$/,'');
+  const fm=sdFrontmatter(body),issues=[];
+  if(!fm.name)issues.push('no-name');
+  else if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(fm.name))issues.push('bad-name-format');
+  if(!fm.description)issues.push('no-description');
+  else if(fm.description.length>1024)issues.push('description-too-long');
+  copies.push({label:label,hash:sdHash(body),lines:body?body.split(/\r?\n/).length:0,
+   name:fm.name||'',issues:issues,body:body});}
+ const names=new Set(copies.map(c=>c.name).filter(Boolean));
+ const hashes=new Set(copies.map(c=>c.hash));
+ let firstDiff=null;
+ if(copies.length>1&&hashes.size>1){
+  const a=copies[0].body.split(/\r?\n/);
+  for(let k=1;k<copies.length;k++){const b=copies[k].body.split(/\r?\n/);
+   const n=Math.max(a.length,b.length);
+   for(let ln=0;ln<n;ln++)if(a[ln]!==b[ln]){firstDiff={label:copies[k].label,line:ln+1};break;}
+   if(firstDiff)break;}}
+ copies.forEach(c=>delete c.body);
+ return {copies:copies,drifted:hashes.size>1,nameMismatch:names.size>1,firstDiff:firstDiff};}
+if(typeof module!=='undefined'&&module.exports){module.exports={pasteRedact:pasteRedact,pasteRestore:pasteRestore,harSanitize:harSanitize,mcpCheck:mcpCheck,exifStrip:exifStrip,zipPeek:zipPeek,transcriptAudit:transcriptAudit,skillDrift:skillDrift,humanBytes:humanBytes};}
 </script>
 <script>
 (function(){
@@ -417,7 +510,9 @@ var tools=[
 {id:'har-sanitize',name:'har-sanitize',desc:'把 HAR 抓包发给客服或 AI 之前先清理：Cookie、Authorization、URL/正文里的令牌和密码都会变成 [REDACTED]，结构保持不变。'},
 {id:'mcp-doctor',name:'mcp-doctor',desc:'检查 MCP 配置（Claude/Cursor JSON、VS Code servers、Codex TOML）里会导致静默失败的错误。只报告键名，绝不显示值。'},
 {id:'exif-strip',name:'exif-strip',desc:'清掉照片的 EXIF/GPS/XMP/IPTC 和 PNG 文本块，不重新编码像素，保留 ICC 色彩配置。'},
-{id:'export-peek',name:'export-peek',desc:'分享或解压数据导出 ZIP 之前，先看看里面有什么。只读中央目录——文件名、大小、日期——不读内容。'}];
+{id:'export-peek',name:'export-peek',desc:'分享或解压数据导出 ZIP 之前，先看看里面有什么。只读中央目录——文件名、大小、日期——不读内容。'},
+{id:'transcript-audit',name:'transcript-audit',desc:'分享 AI agent 会话记录（JSONL）之前先本地审计：疑似密钥与个人信息计数及行号、工具输出占比、最大的行。绝不显示任何值。'},
+{id:'skill-drift-check',name:'skill-drift-check',desc:'检查同一份 agent skill（SKILL.md）在 .agents、.claude、.codex、.cursor 等目录里的副本有没有漂移。只读检查，不显示内容。'}];
 var main=document.getElementById('main'),tabs=document.getElementById('tabs');
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function btn(label,fn,ghost){var b=el('button','act'+(ghost?' ghost':''),label);b.type='button';b.addEventListener('click',fn);return b;}
@@ -587,6 +682,51 @@ tools.forEach(function(t,i){
    ['security/ip_logs.json','[]'],['photos/album/demo.jpg','x'],['profile.json','{}'],['readme.txt','hi']]);
   handle(new File([zip],'demo-export.zip',{type:'application/zip'}));},true));
  s.appendChild(row);s.appendChild(status);s.appendChild(out);
+})();
+/* transcript-audit */
+(function(){var s=sections['transcript-audit'];
+ var example=[JSON.stringify({type:'user',message:{role:'user',content:'联系 demo.user@example.com 或 13800138000'}}),
+  JSON.stringify({type:'assistant',message:{role:'assistant',content:[{type:'tool_use',name:'Bash',input:{command:'env'}}]}}),
+  JSON.stringify({type:'user',message:{role:'user',content:[{type:'tool_result',content:new Array(120).join('output ')+'password=demo-password-123'}]}}),
+  'not json'].join('\n');
+ var ta=el('textarea');ta.value=example;s.appendChild(ta);
+ var status=el('p','status'),out=el('div','out');out.style.display='none';
+ function run(text){var r=transcriptAudit(text);out.style.display='block';out.textContent='';
+  out.appendChild(el('div',null,'共 '+r.lines+' 行，解析成功 '+r.parsed+' 行，坏 JSON '+r.bad.length+' 行'+(r.bad.length?'（第 '+r.bad.slice(0,20).join(', ')+' 行）':'')));
+  out.appendChild(el('div',null,'类型：'+Object.keys(r.kinds).sort().map(function(k){return k+'='+r.kinds[k];}).join(', ')));
+  out.appendChild(el('div',null,'工具输出占比：全文字符的 '+(r.toolShare*100).toFixed(1)+'%'));
+  if(r.largest.length)out.appendChild(el('div',null,'最大的行：'+r.largest.map(function(x){return '第 '+x.line+' 行（'+x.bytes+'B，'+x.kind+'）';}).join(', ')));
+  var cats=Object.keys(r.secrets).sort();
+  if(cats.length)cats.forEach(function(k){out.appendChild(el('div','err','疑似密钥 ['+k+']：'+r.secrets[k]+' 处，位于第 '+r.secretLines[k].slice(0,20).join(', ')+' 行'));});
+  else out.appendChild(el('div','ok','疑似密钥：未发现'));
+  var pc=Object.keys(r.personal).sort();
+  if(pc.length)out.appendChild(el('div','warn','疑似个人信息：'+pc.map(function(k){return k+'='+r.personal[k];}).join(', ')));
+  status.textContent='只报计数，不显示任何值。模式匹配可能误报，请自己检查对应行。';}
+ var row=el('div','row');
+ row.appendChild(btn('审计会话记录',function(){run(ta.value);}));
+ s.appendChild(row);
+ s.appendChild(dropZone('把会话 .jsonl 文件拖到这里，或',function(f){f.text().then(function(t){ta.value=t;run(t);});}));
+ s.appendChild(status);s.appendChild(out);
+ s.appendChild(el('p','desc','上面的示例是虚构的。你的会话记录不会离开这个页面。'));
+})();
+/* skill-drift-check */
+(function(){var s=sections['skill-drift-check'];
+ var example='=== .agents/skills/demo ===\n---\nname: demo\ndescription: A demo skill.\n---\nDo the thing carefully.\n\n=== .claude/skills/demo ===\n---\nname: demo\ndescription: A demo skill.\n---\nDo the thing quickly.\n';
+ var ta=el('textarea');ta.value=example;s.appendChild(ta);
+ var status=el('p','status'),out=el('div','out');out.style.display='none';
+ var issueText={'no-name':'frontmatter 缺 name','bad-name-format':'name 不是小写连字符格式','no-description':'frontmatter 缺 description','description-too-long':'description 超过 1024 字符'};
+ function run(text){var r=skillDrift(text);out.style.display='block';out.textContent='';
+  if(!r.copies.length){out.appendChild(el('div','err','没有找到副本。每份副本请以一行 === .claude/skills/demo === 开头。'));status.textContent='';return;}
+  r.copies.forEach(function(c){out.appendChild(el('div',null,c.label+'：哈希 '+c.hash+'，共 '+c.lines+' 行，name '+(c.name||'（无）')));
+   c.issues.forEach(function(i){out.appendChild(el('div','warn','  ! '+(issueText[i]||i)));});});
+  out.appendChild(el('div',r.drifted?'err':'ok',r.drifted?'副本已经漂移，不再一致。':'所有副本完全一致。'));
+  if(r.nameMismatch)out.appendChild(el('div','err','各副本 frontmatter 里的 name 不一致。'));
+  if(r.firstDiff)out.appendChild(el('div',null,'与第一份副本的第一个不同点：'+r.firstDiff.label+' 第 '+r.firstDiff.line+' 行（不显示内容）。'));
+  status.textContent='只读检查。命令行版可以扫整个 skill 文件夹，并标记 skill 里带的脚本。';}
+ var row=el('div','row');
+ row.appendChild(btn('检查漂移',function(){run(ta.value);}));
+ s.appendChild(row);s.appendChild(status);s.appendChild(out);
+ s.appendChild(el('p','desc','每份 SKILL.md 副本粘贴在一行 === 标签 === 下面。示例是虚构的，内容不会离开这个页面。'));
 })();
 })();
 </script>

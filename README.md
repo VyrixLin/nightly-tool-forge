@@ -24,6 +24,8 @@ A nightly pipeline that turns recent trends and real user needs into small, test
 | [mcp-doctor](tools/mcp-doctor/) | 检查 MCP 配置静默失败错误（Claude/Cursor 的 `mcpServers` JSON 与 Codex 的 `[mcp_servers]` TOML 写混、缺 command/url、写死密钥），只报键名不打印值 | `python3 tools/mcp-doctor/tool.py .` | 2026-12-28 |
 | [exif-strip](tools/exif-strip/) | 照片发出去前本地批量清 EXIF/GPS/XMP/IPTC 与 PNG 文本块，不重编码像素，保留 ICC，方向标记异常会警告 | `python3 tools/exif-strip/tool.py photos/` | 2026-12-29 |
 | [export-peek](tools/export-peek/) | 数据导出 ZIP 先本地看清装了什么：只读中央目录清单+敏感文件名分类（私信/IP 日志/位置/令牌）+压缩包安全标记，不解压不读内容 | `python3 tools/export-peek/tool.py --check export.zip` | 2026-12-30 |
+| [transcript-audit](tools/transcript-audit/) | AI agent 会话 JSONL 分享/删除前本地审计：疑似密钥与个人信息只报计数+行号、tool output 占比、最大行，绝不打印值、不改文件 | `python3 tools/transcript-audit/tool.py --check session.jsonl` | 2026-12-31 |
+| [skill-drift-check](tools/skill-drift-check/) | 同一份 agent skill 在 .agents/.claude/.codex/.cursor 等目录的多份副本只读漂移审计：哈希对比、缺失、断链、frontmatter 名称不一致、skill 内脚本标记，不打印内容 | `python3 tools/skill-drift-check/tool.py --check .` | 2027-01-01 |
 
 ## 目录
 

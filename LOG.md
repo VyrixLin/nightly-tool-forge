@@ -2,6 +2,45 @@
 
 每晚一条记录：日期 · 选题理由与来源 · 产出 · 测试结果 · 宣发情况。倒序排列，最新在最上面。
 
+## 2027-01-01（夜间跑批）
+
+- **选题**：`skill-drift-check`——同一份 agent skill（`SKILL.md` 文件夹）在 `.agents/skills`、`.claude/skills`、`.codex/skills`、`.cursor/skills`、`.github/skills` 里的多份副本做只读漂移审计：SHA-256 哈希对比是否逐字节一致、哪个根目录缺失、断裂软链接、缺 `SKILL.md`、frontmatter 缺 `name`/`description`、`name` 与文件夹名不一致或格式不对、`description` 超长，并标记 skill 内带的脚本/可执行文件；只报路径、哈希前 12 位与问题清单，绝不打印内容、不改任何文件，`--check` 有问题退出码 1，`--json` 给脚本用。
+- **选题理由与评分**：需求证据 3 / 可交付性 3 / 工作量 2，总分 8（想法池原 skill-drift-check，今晚发布）。12 月下旬 skill 跨工具复制/漂移讨论密集，12-31 GitHub Trending 前几名几乎全是 skills/plugins；同时约 1 万个伪造 skill 诱导运行脚本的事件让「skill 里带了什么脚本」成为真实安全问题。候选对比：mcp-config-convert（网页转换器已覆盖多客户端，继续排队）、clipboard-privacy-check（与 paste-redact 差异仍薄，继续排队）。与已有同步工具差异：只读审计、不写链接不覆盖，先看清再决定怎么同步。
+- **来源**：
+  - [Share a SKILL.md across Claude Code, Codex and Grok Build](https://hp.addness.com/blog/share-skills-across-ai-agents)（2026-12 月底：没有一个项目目录被所有工具共同支持，需要软链接拼凑）
+  - [One Setup for Claude Code, Codex, Cursor and Copilot](https://www.iconikai.com/blog/one-setup-claude-code-codex-cursor-copilot)（2026-12-24 实测：只放一个目录时另一工具 10 个 skill 全看不到且无警告）
+  - [Syncing AI Coding Skills Across Cursor, Claude Code, and Codex With One Symlink Command](https://dev.to/n_aquark_g/syncing-ai-coding-skills-across-cursor-claude-code-and-codex-with-one-symlink-command-5gcp)（2026-12-26：手动复制几天就漂移，软链接会断）
+  - [About 10,000 fake AI agent skills on skills.sh told Claude Code, Codex and other agents to run a Windows infostealer](https://bureauofai.org/ai-incidents/about-10-000-fake-ai-agent-skills-on-skills-sh-told-claude-code-codex-and-other-2026)（2026-12-21 首次报道、12-31 入册：伪造 skill 诱导运行脚本，盘点 skill 内脚本的理由）
+  - [GitHub Trending Report — December 31, 2026](https://reporadar.spreix.com/reports/daily/2026-12-31)（2026-12-31 趋势：mattpocock/skills 等 skills 仓库居前）
+  - [Show HN: Run DeepSeek Harness (AI agent) locally in a browser tab](https://icreat.ai/ai-news/items/u2lngiizehworv1uaj1dz7arv)（2026-12-29，backup-secret-check / local-agent-backup-kit 想法来源：本地备份排除密钥）
+  - [AI Agent GitHub Digest — 2026-12-31](https://quidproquo.cc/posts/daily/2026-12-31-ai-agent-github-digest-en/)（2026-12-31，plugin-manifest-check 想法来源：cursor/plugins 插件规范）
+- **产出**：`tools/skill-drift-check/`（tool.py / test.py / README.md）；同步英文站 `docs/index.html` 与中文站 `docs/zh/index.html` 在线版（粘贴多份 SKILL.md 对比漂移，浏览器本地运行，中文版界面全简体中文）；更新 README 索引；IDEAS.md 中 skill-drift-check 改 done，新增 backup-secret-check、plugin-manifest-check 两个小工具候补与 local-agent-backup-kit 大项目想法（待 Lin 决定做不做，未开工）。
+- **大项目进度**：按轮换今晚推进 agent-context-pack 步骤 1（打包格式与截断/忽略规则，`pack.py`，11 项测试全过，本地完成；包头明示尚未脱敏，`--warn-secrets` 只报计数）。`VyrixLin/practical-tools` 仓库仍未建（今晚核查远端无此仓库），需 Lin 手动建空仓库后才能推送；其余项目进度不变（data-export-kit 步骤 1–2 本地完成、photo-privacy-kit 步骤 1–3 已由 exif-strip 完成、safe-paste CLI 完成、local-pdf-kit 与 local-file-forge 未开工）。
+- **测试结果**：`python3 scripts/check_tool.py tools/skill-drift-check` 输出 PASS；test.py 19 项断言全过（含一致/漂移/缺失/名称不一致/脚本标记/缺 SKILL.md/内容绝不打印/--check 退出码/JSON/软链接与断链/坏输入退出码 2）；中英文站 JS 逻辑用 node 验证同一样例结果一致（漂移与一致两种情形），两站脚本语法检查通过。
+- **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下（个人日记式，主帖不放链接、不重复宣传图内容，链接单独作第一条回复）；宣传图 `promo/2027-01-01-skill-drift-check.png`（本地文件，未入仓）。不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制）；其他海外社区未核对自我推广规则前不推荐。
+  > First night of the new year and I am already fixing a mess I made myself — the same instructions copied into too many folders, all slightly different. Quiet start, but it feels good to tidy up.
+  > Try it here: https://vyrixlin.github.io/nightly-tool-forge/
+  > Code: https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/skill-drift-check
+
+## 2026-12-31（夜间跑批）
+
+- **选题**：`transcript-audit`——AI agent 会话 JSONL 在分享到工单、发给别人或决定删不删之前，先本地审计：行数/坏 JSON 行号、行类型计数、tool output 占全文比例、最大的 5 行、疑似密钥类别计数+行号（private key/JWT/API key/Bearer/URL 凭据/赋值类）与个人信息计数（邮箱、内地/香港手机号、IPv4）；只报计数、绝不打印值、不改文件，`--check` 发现疑似密钥退出码 1，`--no-line-numbers` 报告可直接贴出；支持单文件、目录递归扫 `*.jsonl` 与 stdin。
+- **选题理由与评分**：需求证据 3 / 可交付性 3 / 工作量 2，总分 8（想法池原 agent-transcript-audit，今晚发布时定名 transcript-audit）。12 月下旬会话记录含密钥的讨论密集：离线扫描器 Show HN（12-23）、V2EX 实测误报争议（12-24 报道，3 个 Critical 被复核推翻，说明计数+行号、人工复核的报告形态更诚实）、RedactLatch（12-29）。候选对比：takeout-photo-meta（12-16 至 12-27 已有多个完整 Takeout 恢复工具上线，差异变薄，继续排队）、mcp-config-convert（网页转换器已覆盖多客户端，继续排队）。与已有工具差异：不自动发现/不改文件/不展示原文时间线，只做可贴工单的计数报告 + 脚本退出码。
+- **来源**：
+  - [Show HN: 10s offline scanner for secrets leaked into Cursor/Claude Code logs](https://welley.social/g/hndigest/@show/posts/pt_01magfsntyemta3tfseyzwsy5t)（2026-12-23：agent shell/MCP 输出把密钥持久化进本地 JSONL/SQLite）
+  - [掃完 3 個 Critical，Codex 說都不是：V2EX 這支密鑰掃描器，先被自己人驗了真偽](https://phuamedia.com/blog/agent-leak-scanner-v2ex-local-key-scan-talk/)（2026-12-24：V2EX 12-23 帖实测误报争议）
+  - [Show HN: RedactLatch – Local, zero-network secret redactor for AI chats](https://icreat.ai/ai-news/items/z3a7uy32mxddfepahnwhlibzr)（2026-12-29：本地零网络脱敏需求持续）
+  - [GitHub Trending: AI Agents, Render Tools, Dev Utilities](https://startupcorners.com/digest/devtools-digest-2026-12-30)（2026-12-30 趋势：skillshare 同步 skills 到所有 AI CLI，skill-drift-check 想法来源）
+  - [Clyr - Local-first clipboard privacy tool](https://www.producthunt.com/products/clyr/launches/clyr)（2026-12-29 上线，clipboard-privacy-check 想法来源）
+  - [shoon/takeout-helper-gphotos](https://github.com/shoon/takeout-helper-gphotos)（2026-12-16，takeout-photo-meta 差异点复查）与 [nuweshhh/takeout-studio](https://github.com/nuweshhh/takeout-studio)（2026-12-26 建仓、12-27 发版）
+- **产出**：`tools/transcript-audit/`（tool.py / test.py / README.md）；同步英文站 `docs/index.html` 与中文站 `docs/zh/index.html` 在线版（粘贴/拖入 JSONL，浏览器本地审计，中文版界面与示例全简体中文、示例用大陆手机号）；更新 README 索引；IDEAS.md 中 transcript-audit 改 done，新增 skill-drift-check、clipboard-privacy-check 两个小工具候补与 local-agent-ledger 大项目想法（待 Lin 决定做不做，未开工）。
+- **大项目进度**：按轮换今晚推进 data-export-kit 步骤 2（按敏感分类剔除重打包+校验清单+manifest，`repack.py`，18 项测试全过，本地完成）。`VyrixLin/practical-tools` 仓库仍未建（今晚核查远端 404），需 Lin 手动建空仓库后才能推送；其余 5 个项目进度不变（agent-context-pack 未开工、photo-privacy-kit 步骤 1–3 已由 exif-strip 完成、safe-paste CLI 完成、local-pdf-kit 与 local-file-forge 未开工）。
+- **测试结果**：`python3 scripts/check_tool.py tools/transcript-audit` 输出 PASS；test.py 28 项断言全过（含计数/行号、tool output 占比、占位符不误报、CLI 与 JSON 输出绝不打印密钥/密码/邮箱、--check 退出码、目录扫描汇总、stdin、坏输入退出码 2）；中英文站 JS 逻辑用 node 验证同一样例结果一致，两站脚本语法检查通过。
+- **宣发情况**：未发帖（待 Lin 批准）。主渠道 X `@vyrixlin` 草稿如下（个人日记式，主帖不放链接、不重复宣传图内容，链接单独作第一条回复）；宣传图 `promo/2026-12-31-transcript-audit.png`（本地文件，未入仓）。不推荐 r/privacy（禁止自我推广）与 Hacker News Show HN（新账号与 AI 文案限制）；其他海外社区未核对自我推广规则前不推荐。
+  > Last night of the year and I am still up making small things. This one came from noticing how much my agent sessions quietly remember. Felt good to end the year with something finished.
+  > Try it here: https://vyrixlin.github.io/nightly-tool-forge/
+  > Code: https://github.com/VyrixLin/nightly-tool-forge/tree/main/tools/transcript-audit
+
 ## 2026-12-30（夜间跑批）
 
 - **选题**：`export-peek`——年末各平台数据导出 ZIP（ChatGPT、Reddit、Google Takeout、Twitch 等）在丢给在线查看站、发给别人或直接解压之前，先本地看清装了什么：只读 ZIP 中央目录（或已解压目录清单）的文件名、大小与时间，不解压、不读内容；按文件名分类敏感文件（私信、IP/登录日志、位置、联系人、令牌/Cookie、支付、健康、证件、历史记录、照片），并标记压缩包安全问题（路径穿越、绝对路径、符号链接、加密条目、可执行文件、嵌套压缩包、极端压缩比、重名与大小写重名）；`--totals-only` 隐藏全部文件名，`--check` 发现敏感/不安全条目退出码 1。
