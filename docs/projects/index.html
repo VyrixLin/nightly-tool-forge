@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lin — Projects</title>
+<meta name="description" content="Bigger local-first projects by Lin. Everything runs on your own device; no uploads, no accounts, no tracking.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#111;background:#fff;line-height:1.55}
+a{color:#111}
+header,main,footer{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:22px}.brand .brand-name{font-size:22px;line-height:1}.lang{margin-left:auto;font-size:15px}
+h1{font-size:30px;margin:14px 0 4px;font-weight:normal}
+.sub{color:#444;margin:0 0 6px}
+.note{border:1px solid #111;padding:10px 14px;margin:16px 0;font-size:15px}
+.project{border-top:1px solid #ddd;padding:20px 0 24px}
+.project h2{font-size:23px;margin:0 0 4px;font-weight:normal}
+.desc{color:#444;margin:0 0 10px}
+.status{display:inline-block;border:1px solid #111;border-radius:999px;padding:2px 12px;font-size:14px;margin:0 0 10px}
+.links{font-size:15px}
+footer{border-top:1px solid #ddd;padding:20px;font-size:14px;color:#444;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+footer svg{width:30px;height:15px;vertical-align:middle}
+@media(max-width:560px){h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand" aria-label="Infinity Loop">
+<svg viewBox="0 0 100 50" fill="none" stroke="#000" stroke-width="7" aria-hidden="true"><path d="M50 25c-8-11-16-16-24-16C14 9 6 16 6 25s8 16 20 16c8 0 16-5 24-16 8 11 16 16 24 16 12 0 20-7 20-16S86 9 74 9c-8 0-16 5-24 16z"/></svg><span class="brand-name">Infinity Loop</span><span class="lang"><a href="../">Small Tools</a> · EN · <a href="zh/">中文</a></span>
+</div>
+<h1>Lin — Projects</h1>
+<p class="sub">Bigger things, built one step at a time in the open. The small nightly tools grow up here.</p>
+<div class="note">Everything here is local-first: it runs on your own device. No uploads, no accounts, no tracking.</div>
+</header>
+<main>
+<section class="project">
+<h2>safe-paste</h2>
+<p class="desc">Redact secrets and personal data before pasting into AI chats, then restore the placeholders locally afterwards. CLI, single-file web version and a pre-commit example, sharing one set of test vectors.</p>
+<p class="status">Done</p>
+<p class="links"><a href="../safe-paste/">Use it online</a> · <a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects/safe-paste">Code on GitHub</a></p>
+</section>
+<section class="project">
+<h2>data-export-kit</h2>
+<p class="desc">Inspect, clean and convert platform data-export archives locally: see what is inside a ZIP without extracting it, strip sensitive categories and repackage with a verification manifest, then turn chat exports into Markdown.</p>
+<p class="status">In progress — steps 1–2 done</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects/data-export-kit">Code on GitHub</a></p>
+</section>
+<section class="project">
+<h2>agent-context-pack</h2>
+<p class="desc">Pack task-related files, errors and notes into one redacted Markdown context file you can reuse across Claude Code, Codex and web AI chats.</p>
+<p class="status">In progress — step 1 done</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects/agent-context-pack">Code on GitHub</a></p>
+</section>
+<section class="project">
+<h2>photo-privacy-kit</h2>
+<p class="desc">Strip photo metadata — EXIF, GPS, XMP — without re-encoding the pixels, so sharing a photo does not share where it was taken.</p>
+<p class="status">In progress — steps 1–3 done via exif-strip</p>
+<p class="links"><a href="../">Try exif-strip on the tools page</a> · <a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects">Project index on GitHub</a></p>
+</section>
+<section class="project">
+<h2>local-pdf-kit</h2>
+<p class="desc">A browser-local PDF subset with no external libraries: view page count and metadata, combine images into a PDF, files never leave the browser.</p>
+<p class="status">Planned</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects">Project index on GitHub</a></p>
+</section>
+<section class="project">
+<h2>local-file-forge</h2>
+<p class="desc">A local-first file conversion workbench for the formats that can honestly be done with zero dependencies: CSV, JSON and Markdown tables, in batches, with a conversion manifest.</p>
+<p class="status">Planned</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects">Project index on GitHub</a></p>
+</section>
+</main>
+<footer>
+<span><svg viewBox="0 0 100 50" fill="none" stroke="#000" stroke-width="7" aria-hidden="true"><path d="M50 25c-8-11-16-16-24-16C14 9 6 16 6 25s8 16 20 16c8 0 16-5 24-16 8 11 16 16 24 16 12 0 20-7 20-16S86 9 74 9c-8 0-16 5-24 16z"/></svg> © 2026 Infinity Loop. Released under the MIT License.</span>
+<span><a href="../">Small Tools</a> · <a href="https://github.com/VyrixLin/nightly-tool-forge">GitHub</a> · <a href="https://x.com/vyrixlin">X @vyrixlin</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lin — 大项目</title>
+<meta name="description" content="Lin 的本地优先大项目。全部在你自己的设备上运行，不上传、不用账号、不追踪。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Songti SC','STSong','SimSun',serif;color:#111;background:#fff;line-height:1.55}
+a{color:#111}
+header,main,footer{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:22px}.brand .brand-name{font-size:22px;line-height:1}.lang{margin-left:auto;font-size:15px}
+h1{font-size:30px;margin:14px 0 4px;font-weight:normal}
+.sub{color:#444;margin:0 0 6px}
+.note{border:1px solid #111;padding:10px 14px;margin:16px 0;font-size:15px}
+.project{border-top:1px solid #ddd;padding:20px 0 24px}
+.project h2{font-size:23px;margin:0 0 4px;font-weight:normal}
+.desc{color:#444;margin:0 0 10px}
+.status{display:inline-block;border:1px solid #111;border-radius:999px;padding:2px 12px;font-size:14px;margin:0 0 10px}
+.links{font-size:15px}
+footer{border-top:1px solid #ddd;padding:20px;font-size:14px;color:#444;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+footer svg{width:30px;height:15px;vertical-align:middle}
+@media(max-width:560px){h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand" aria-label="Infinity Loop">
+<svg viewBox="0 0 100 50" fill="none" stroke="#000" stroke-width="7" aria-hidden="true"><path d="M50 25c-8-11-16-16-24-16C14 9 6 16 6 25s8 16 20 16c8 0 16-5 24-16 8 11 16 16 24 16 12 0 20-7 20-16S86 9 74 9c-8 0-16 5-24 16z"/></svg><span class="brand-name">Infinity Loop</span><span class="lang"><a href="../../zh/">小工具</a> · <a href="../">EN</a> · 中文</span>
+</div>
+<h1>Lin — 大项目</h1>
+<p class="sub">大一点的东西，一步一步公开做。每晚的小工具在这里长大。</p>
+<div class="note">这里的项目都是本地优先：在你自己的设备上运行，不上传、不用账号、不追踪。</div>
+</header>
+<main>
+<section class="project">
+<h2>safe-paste</h2>
+<p class="desc">把内容粘贴给 AI 之前，先把密钥和个人信息替换成占位符，AI 回复后再在本地还原。命令行版、单文件网页版和提交前检查示例，共用同一套测试向量。</p>
+<p class="status">已完成</p>
+<p class="links"><a href="../../safe-paste/">在线使用</a> · <a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects/safe-paste">GitHub 代码</a></p>
+</section>
+<section class="project">
+<h2>data-export-kit</h2>
+<p class="desc">在本地查看、清理和转换各平台的数据导出包：不解压先看清 ZIP 里有什么，剔除敏感分类后重新打包并生成校验清单，再把聊天导出转成 Markdown。</p>
+<p class="status">进行中 — 步骤 1–2 已完成</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects/data-export-kit">GitHub 代码</a></p>
+</section>
+<section class="project">
+<h2>agent-context-pack</h2>
+<p class="desc">把任务相关的文件、报错和笔记打包成一份脱敏后的 Markdown 上下文，在 Claude Code、Codex 和网页 AI 之间重复使用。</p>
+<p class="status">进行中 — 步骤 1 已完成</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects/agent-context-pack">GitHub 代码</a></p>
+</section>
+<section class="project">
+<h2>photo-privacy-kit</h2>
+<p class="desc">清掉照片里的 EXIF、GPS、XMP 等元数据，不重新编码、不伤画质，分享照片时不顺带分享拍摄地点。</p>
+<p class="status">进行中 — 步骤 1–3 已由 exif-strip 完成</p>
+<p class="links"><a href="../../zh/">在小工具页试 exif-strip</a> · <a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects">GitHub 项目索引</a></p>
+</section>
+<section class="project">
+<h2>local-pdf-kit</h2>
+<p class="desc">浏览器本地的 PDF 小套件，不依赖外部库：看页数和元数据、把图片合成 PDF，文件不离开浏览器。</p>
+<p class="status">计划中</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects">GitHub 项目索引</a></p>
+</section>
+<section class="project">
+<h2>local-file-forge</h2>
+<p class="desc">本地优先的文件转换工作台，只做零依赖能诚实交付的格式：CSV、JSON、Markdown 表格批量互转，附转换清单，失败不覆盖原文件。</p>
+<p class="status">计划中</p>
+<p class="links"><a href="https://github.com/VyrixLin/nightly-tool-forge/tree/main/projects">GitHub 项目索引</a></p>
+</section>
+</main>
+<footer>
+<span><svg viewBox="0 0 100 50" fill="none" stroke="#000" stroke-width="7" aria-hidden="true"><path d="M50 25c-8-11-16-16-24-16C14 9 6 16 6 25s8 16 20 16c8 0 16-5 24-16 8 11 16 16 24 16 12 0 20-7 20-16S86 9 74 9c-8 0-16 5-24 16z"/></svg> © 2026 Infinity Loop. Released under the MIT License.</span>
+<span><a href="../../zh/">小工具</a> · <a href="https://github.com/VyrixLin/nightly-tool-forge">GitHub</a> · <a href="https://x.com/vyrixlin">X @vyrixlin</a></span>
+</footer>
+</body>
+</html>
